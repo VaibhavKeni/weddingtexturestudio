@@ -1,15 +1,8 @@
 import { useNavigate } from 'react-router-dom'
+import CoupleFolder from '../components/CoupleFolder'
+import { coupleShoots } from '../data/couples'
 import './PageHero.css'
 import './CoupleShoot.css'
-
-const photos = [
-  'https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=600&q=80',
-  'https://images.unsplash.com/photo-1529636798458-92182e662485?w=600&q=80',
-  'https://images.unsplash.com/photo-1507504031003-b417219a0fde?w=600&q=80',
-  'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=600&q=80',
-  'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=600&q=80',
-  'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&q=80',
-]
 
 const locations = [
   { name: 'Beach Sunset', icon: '🌅', desc: 'Golden hour magic by the sea' },
@@ -66,20 +59,14 @@ export default function CoupleShoot() {
         </div>
       </section>
 
-      {/* Gallery */}
+      {/* Couple Folders */}
       <section className="couple-gallery">
         <div className="section-header">
           <p className="label">Portfolio</p>
           <h2>Couple Gallery</h2>
           <div className="divider" />
         </div>
-        <div className="couple-grid">
-          {photos.map((src, i) => (
-            <div key={i} className="couple-item">
-              <img src={src} alt={`Couple ${i + 1}`} loading="lazy" />
-            </div>
-          ))}
-        </div>
+        <CoupleFolder couples={coupleShoots} basePath="/couple-shoots" />
       </section>
 
       {/* Pricing */}

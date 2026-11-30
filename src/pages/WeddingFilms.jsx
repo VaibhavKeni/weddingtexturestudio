@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom'
+import CoupleFolder from '../components/CoupleFolder'
+import { weddingFilmCouples } from '../data/couples'
 import './PageHero.css'
 import './WeddingFilms.css'
 
@@ -82,30 +84,14 @@ export default function WeddingFilms() {
         </div>
       </section>
 
-      {/* Film Showcase */}
+      {/* Couple Folders */}
       <section className="films-showcase">
         <div className="section-header">
           <p className="label">Portfolio</p>
           <h2>Featured Films</h2>
           <div className="divider" />
         </div>
-        <div className="films-grid">
-          {films.map(film => (
-            <div key={film.title} className="film-card">
-              <div className="film-thumb">
-                <img src={film.thumb} alt={film.title} loading="lazy" />
-                <div className="play-overlay">
-                  <div className="play-btn">▶</div>
-                </div>
-                <span className="film-duration">{film.duration}</span>
-              </div>
-              <div className="film-info">
-                <h3>{film.title}</h3>
-                <p>📍 {film.location}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <CoupleFolder couples={weddingFilmCouples} basePath="/wedding-films" showDuration />
       </section>
 
       {/* Packages */}

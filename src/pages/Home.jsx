@@ -25,7 +25,7 @@ export default function Home() {
         <div className="home-hero-overlay" />
         <div className="home-hero-content">
           <p className="label">Capturing Timeless Moments</p>
-          <h1>Wedding Texture Studio</h1>
+          <h1>Wedding <em>Texture</em> Studio</h1>
           <p className="hero-desc">Elegant wedding & portrait photography that tells your unique love story</p>
           <div className="hero-btns">
             <button className="btn-primary" onClick={() => navigate('/weddings')}>View Weddings</button>

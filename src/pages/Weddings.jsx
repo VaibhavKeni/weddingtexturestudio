@@ -1,18 +1,8 @@
 import { useNavigate } from 'react-router-dom'
+import CoupleFolder from '../components/CoupleFolder'
+import { weddingCouples } from '../data/couples'
 import './PageHero.css'
 import './Weddings.css'
-
-const photos = [
-  { src: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&q=80', span: 'tall' },
-  { src: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600&q=80' },
-  { src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&q=80' },
-  { src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600&q=80', span: 'wide' },
-  { src: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&q=80', span: 'tall' },
-  { src: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=600&q=80' },
-  { src: 'https://images.unsplash.com/photo-1529636798458-92182e662485?w=600&q=80' },
-  { src: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=600&q=80', span: 'wide' },
-  { src: 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?w=600&q=80' },
-]
 
 const packages = [
   { name: 'Silver', price: '₹35,000', features: ['8 Hours Coverage', '1 Photographer', '500+ Edited Photos', 'Online Gallery', 'USB Delivery'] },
@@ -48,20 +38,14 @@ export default function Weddings() {
         </div>
       </section>
 
-      {/* Gallery */}
+      {/* Couple Folders */}
       <section className="weddings-gallery">
         <div className="section-header">
           <p className="label">Portfolio</p>
           <h2>Wedding Gallery</h2>
           <div className="divider" />
         </div>
-        <div className="masonry-grid">
-          {photos.map((p, i) => (
-            <div key={i} className={`masonry-item ${p.span || ''}`}>
-              <img src={p.src} alt={`Wedding ${i + 1}`} loading="lazy" />
-            </div>
-          ))}
-        </div>
+        <CoupleFolder couples={weddingCouples} basePath="/weddings" />
       </section>
 
       {/* Packages */}
