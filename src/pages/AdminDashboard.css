@@ -493,6 +493,22 @@
 }
 .admin-file-row:hover { background: #fdf9f2; }
 
+.dash-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dash-section-header h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: #3a2e1e;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
 /* Admin Detail */
 .admin-detail {
   padding: 28px 36px;

@@ -11,7 +11,14 @@ import ContactPage from './pages/ContactPage'
 import CoupleDetail from './pages/CoupleDetail'
 import ApiTest from './pages/ApiTest'
 import AdminLogin from './pages/AdminLogin'
-import AdminDashboard from './pages/AdminDashboard'
+import AdminLayout from './pages/AdminLayout'
+import AdminEnquiries from './pages/admin/AdminEnquiries'
+import AdminTestimonials from './pages/admin/AdminTestimonials'
+import AdminWeddings from './pages/admin/AdminWeddings'
+import AdminCoupleShots from './pages/admin/AdminCoupleShots'
+import AdminWeddingFilms from './pages/admin/AdminWeddingFilms'
+import AdminSettings from './pages/admin/AdminSettings'
+import AdminDashboardHome from './pages/admin/AdminDashboardHome'
 
 function Layout() {
   const location = useLocation()
@@ -32,10 +39,19 @@ function Layout() {
         <Route path="/wedding-films/:id" element={<CoupleDetail />} />
         <Route path="/api-test" element={<ApiTest />} />
         <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/dashboard/:tab" element={<AdminDashboard />} />
-        <Route path="/admin/dashboard/:tab/:slug" element={<AdminDashboard />} />
-        <Route path="/WeddingAdmin" element={<AdminDashboard />} />
+        <Route path="/admin/dashboard" element={<AdminLayout />}>
+          <Route index element={<AdminDashboardHome />} />
+          <Route path="enquiries" element={<AdminEnquiries />} />
+          <Route path="testimonials" element={<AdminTestimonials />} />
+          <Route path="weddings" element={<AdminWeddings />} />
+          <Route path="weddings/:slug" element={<AdminWeddings />} />
+          <Route path="couple-shoots" element={<AdminCoupleShots />} />
+          <Route path="couple-shoots/:slug" element={<AdminCoupleShots />} />
+          <Route path="wedding-films" element={<AdminWeddingFilms />} />
+          <Route path="wedding-films/:slug" element={<AdminWeddingFilms />} />
+          <Route path="settings" element={<AdminSettings />} />
+        </Route>
+        <Route path="/WeddingAdmin" element={<AdminLayout />} />
       </Routes>
       {!isAdmin && <Footer />}
     </>

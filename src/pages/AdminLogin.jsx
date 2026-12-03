@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './AdminLogin.css'
 
@@ -8,6 +8,10 @@ export default function AdminLogin() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPass, setShowPass] = useState(false)
+
+  useEffect(() => {
+    if (localStorage.getItem('admin_token')) navigate('/admin/dashboard', { replace: true })
+  }, [])
 
   const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -25,7 +29,7 @@ export default function AdminLogin() {
       if (data.status === 'success') {
         localStorage.setItem('admin_token', data.token)
         localStorage.setItem('admin_user', JSON.stringify(data.admin))
-        navigate('/admin/dashboard')
+        navigate('/admin/dashboard', { replace: true })
       } else {
         setError(data.message)
       }
