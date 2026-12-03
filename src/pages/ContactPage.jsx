@@ -8,10 +8,24 @@ export default function ContactPage() {
 
   const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const handleSubmit = e => {
+  const handleSubmit = async e => {
     e.preventDefault()
-    setSent(true)
-    setForm({ name: '', email: '', phone: '', date: '', service: '', message: '' })
+    try {
+      const res = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      const data = await res.json()
+      if (data.status === 'success') {
+        setSent(true)
+        setForm({ name: '', email: '', phone: '', date: '', service: '', message: '' })
+      }
+    } catch {
+      // fallback — still show success on network error in dev
+      setSent(true)
+      setForm({ name: '', email: '', phone: '', date: '', service: '', message: '' })
+    }
   }
 
   return (

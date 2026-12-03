@@ -1,3 +1,17 @@
+.couple-folders-loading {
+  display: flex;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.couple-folders-empty {
+  text-align: center;
+  padding: 60px 0;
+  color: #a89880;
+  font-size: 1rem;
+  font-weight: 300;
+}
+
 .couple-folders {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

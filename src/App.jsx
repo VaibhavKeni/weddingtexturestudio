@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -10,11 +10,15 @@ import AboutPage from './pages/AboutPage'
 import ContactPage from './pages/ContactPage'
 import CoupleDetail from './pages/CoupleDetail'
 import ApiTest from './pages/ApiTest'
+import AdminLogin from './pages/AdminLogin'
+import AdminDashboard from './pages/AdminDashboard'
 
-export default function App() {
+function Layout() {
+  const location = useLocation()
+  const isAdmin = location.pathname.startsWith('/admin') || location.pathname.startsWith('/WeddingAdmin')
   return (
-    <BrowserRouter>
-      <Navbar />
+    <>
+      {!isAdmin && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/weddings" element={<Weddings />} />
@@ -27,8 +31,21 @@ export default function App() {
         <Route path="/couple-shoots/:id" element={<CoupleDetail />} />
         <Route path="/wedding-films/:id" element={<CoupleDetail />} />
         <Route path="/api-test" element={<ApiTest />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/dashboard/:tab" element={<AdminDashboard />} />
+        <Route path="/admin/dashboard/:tab/:slug" element={<AdminDashboard />} />
+        <Route path="/WeddingAdmin" element={<AdminDashboard />} />
       </Routes>
-      <Footer />
+      {!isAdmin && <Footer />}
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Layout />
     </BrowserRouter>
   )
 }

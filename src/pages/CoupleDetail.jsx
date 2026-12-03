@@ -1,14 +1,18 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { weddingCouples, coupleShoots, weddingFilmCouples } from '../data/couples'
 import './CoupleDetail.css'
 
-const allData = [...weddingCouples, ...coupleShoots, ...weddingFilmCouples]
+function thumbUrl(url) {
+  if (!url || !url.includes('cloudinary.com')) return url
+  return url.replace('/upload/', '/upload/w_600,c_fill,q_auto,f_auto/')
+}
 
 export default function CoupleDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
+  const [couple, setCouple] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [lightbox, setLightbox] = useState(null)
   const [activeFilm, setActiveFilm] = useState(null)
 
@@ -17,14 +21,36 @@ export default function CoupleDetail() {
 
   const backPath  = isFilms ? '/wedding-films' : isCouple ? '/couple-shoots' : '/weddings'
   const backLabel = isFilms ? 'Wedding Films'  : isCouple ? 'Couple Shoots'  : 'Weddings'
+  const apiPath   = isFilms ? 'wedding-films'  : isCouple ? 'couple-shoots'  : 'weddings'
 
-  const couple = allData.find(c => c.id === id)
+  useEffect(() => {
+    setLoading(true)
+    fetch(`/api/${apiPath}/${id}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.status === 'success') {
+          const d = data.data
+          d.photos = Array.isArray(d.photos) ? d.photos : (d.photos ? JSON.parse(d.photos) : [])
+          setCouple(d)
+        } else setCouple(null)
+      })
+      .catch(() => setCouple(null))
+      .finally(() => setLoading(false))
+  }, [id, apiPath])
+
+  if (loading) {
+    return (
+      <main className="detail-not-found">
+        <div className="spinner-gold" style={{ margin: '0 auto' }} />
+      </main>
+    )
+  }
 
   if (!couple) {
     return (
       <main className="detail-not-found">
         <h2>Gallery not found</h2>
-        <button className="btn-primary" onClick={() => navigate('/weddings')}>Go Back</button>
+        <button className="btn-primary" onClick={() => navigate(backPath)}>Go Back</button>
       </main>
     )
   }
@@ -41,38 +67,32 @@ export default function CoupleDetail() {
           <h1>{couple.names}</h1>
           <div className="detail-meta">
             <span>📍 {couple.location}</span>
-            <span>🗓 {couple.date}</span>
+            <span>🗓 {couple.event_date}</span>
             {couple.duration && <span>🎬 {couple.duration}</span>}
           </div>
         </div>
       </section>
 
-      {/* ── FILMS SECTION (only for wedding-films route) ── */}
-      {isFilms && couple.films && (
+      {/* Films Section */}
+      {isFilms && couple.films?.length > 0 && (
         <section className="films-section">
           <div className="films-section-header">
             <p className="label">Watch</p>
             <h2>Films in this Folder</h2>
             <div className="divider" style={{ margin: '16px 0 0' }} />
           </div>
-
           <div className="films-list">
             {couple.films.map((film, i) => (
               <div key={i} className="film-row">
-                {/* Thumbnail + play */}
                 <div className="film-row-thumb" onClick={() => setActiveFilm(film)}>
                   <img src={film.thumb} alt={film.title} />
                   <div className="film-row-play">▶</div>
                   <span className="film-row-duration">{film.duration}</span>
                 </div>
-
-                {/* Info */}
                 <div className="film-row-info">
                   <h3>{film.title}</h3>
-                  <p>{couple.names} · {couple.location} · {couple.date}</p>
-                  <button className="watch-btn" onClick={() => setActiveFilm(film)}>
-                    ▶ Watch Film
-                  </button>
+                  <p>{couple.names} · {couple.location} · {couple.event_date}</p>
+                  <button className="watch-btn" onClick={() => setActiveFilm(film)}>▶ Watch Film</button>
                 </div>
               </div>
             ))}
@@ -80,7 +100,7 @@ export default function CoupleDetail() {
         </section>
       )}
 
-      {/* ── PHOTO GRID ── */}
+      {/* Photo Grid */}
       <section className="detail-gallery">
         <div className="detail-gallery-header">
           <p className="label">Behind the Scenes</p>
@@ -90,23 +110,18 @@ export default function CoupleDetail() {
         <div className="detail-grid">
           {couple.photos.map((src, i) => (
             <div key={i} className="detail-item" onClick={() => setLightbox(src)}>
-              <img src={src} alt={`${couple.names} ${i + 1}`} loading="lazy" />
+              <img src={thumbUrl(src)} alt={`${couple.names} ${i + 1}`} loading="lazy" />
               <div className="detail-overlay"><span>View</span></div>
             </div>
           ))}
         </div>
-
         <div className="detail-actions">
-          <button className="btn-primary" onClick={() => navigate('/contact')}>
-            Book a Similar Session
-          </button>
-          <button className="btn-back" onClick={() => navigate(backPath)}>
-            ← Back to {backLabel}
-          </button>
+          <button className="btn-primary" onClick={() => navigate('/contact')}>Book a Similar Session</button>
+          <button className="btn-back" onClick={() => navigate(backPath)}>← Back to {backLabel}</button>
         </div>
       </section>
 
-      {/* ── VIDEO MODAL ── */}
+      {/* Video Modal */}
       {activeFilm && (
         <div className="video-modal" onClick={() => setActiveFilm(null)}>
           <div className="video-modal-box" onClick={e => e.stopPropagation()}>
@@ -129,11 +144,11 @@ export default function CoupleDetail() {
         </div>
       )}
 
-      {/* ── PHOTO LIGHTBOX ── */}
+      {/* Lightbox */}
       {lightbox && (
         <div className="lightbox" onClick={() => setLightbox(null)}>
           <button className="lb-close" onClick={() => setLightbox(null)}>✕</button>
-          <img src={lightbox.replace('w=800', 'w=1400')} alt="" />
+          <img src={lightbox} alt="" />
         </div>
       )}
     </main>
