@@ -2,9 +2,33 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import './CoupleDetail.css'
 
-function thumbUrl(url) {
-  if (!url || !url.includes('cloudinary.com')) return url
-  return url.replace('/upload/', '/upload/w_600,c_fill,q_auto,f_auto/')
+function driveThumb(url, size = 'w800') {
+  if (!url) return url
+  const clean = url.replace(/&amp;/g, '&')
+  const id = clean.match(/[?&]id=([^&]+)/)?.[1] || clean.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1]
+  if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=${size}`
+  if (url.includes('cloudinary.com')) return url.replace('/upload/', '/upload/w_600,c_fill,q_auto,f_auto/')
+  return url
+}
+
+function coverUrl(url) {
+  if (!url) return url
+  const clean = url.replace(/&amp;/g, '&')
+  const id = clean.match(/[?&]id=([^&]+)/)?.[1] || clean.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1]
+  if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w1600`
+  if (url.includes('cloudinary.com')) return url.replace('/upload/', '/upload/w_1600,c_fill,q_auto,f_auto/')
+  return url
+}
+
+function extractFolderId(link) {
+  if (!link) return null
+  // handle stored as JSON array string ["https://..."]
+  try {
+    const parsed = JSON.parse(link)
+    if (Array.isArray(parsed)) link = parsed[0]
+  } catch {}
+  const match = link?.match(/folders\/([a-zA-Z0-9_-]+)/)
+  return match ? match[1] : null
 }
 
 export default function CoupleDetail() {
@@ -12,7 +36,9 @@ export default function CoupleDetail() {
   const navigate = useNavigate()
   const location = useLocation()
   const [couple, setCouple] = useState(null)
+  const [photos, setPhotos] = useState([])
   const [loading, setLoading] = useState(true)
+  const [photosLoading, setPhotosLoading] = useState(false)
   const [lightbox, setLightbox] = useState(null)
   const [activeFilm, setActiveFilm] = useState(null)
 
@@ -30,8 +56,21 @@ export default function CoupleDetail() {
       .then(data => {
         if (data.status === 'success') {
           const d = data.data
-          d.photos = Array.isArray(d.photos) ? d.photos : (d.photos ? JSON.parse(d.photos) : [])
+          const savedPhotos = Array.isArray(d.photos) ? d.photos : (d.photos ? JSON.parse(d.photos) : [])
           setCouple(d)
+          if (savedPhotos.length > 0) {
+            setPhotos(savedPhotos.map(u => ({ thumb: driveThumb(u, 'w600'), full: driveThumb(u, 'w1600') })))
+          } else {
+            const folderId = extractFolderId(d.drive_folder_link)
+            if (folderId) {
+              setPhotosLoading(true)
+              fetch(`/api/drive-photos/public?folderId=${folderId}`)
+                .then(r => r.json())
+                .then(res => { if (res.status === 'success') setPhotos(res.photos) })
+                .catch(() => {})
+                .finally(() => setPhotosLoading(false))
+            }
+          }
         } else setCouple(null)
       })
       .catch(() => setCouple(null))
@@ -59,7 +98,8 @@ export default function CoupleDetail() {
     <main className="couple-detail">
 
       {/* Hero */}
-      <section className="detail-hero" style={{ backgroundImage: `url(${couple.cover})` }}>
+      <section className="detail-hero">
+        {couple.cover && <img src={coverUrl(couple.cover)} alt={couple.names} className="detail-hero-bg" fetchpriority="high" />}
         <div className="detail-hero-overlay" />
         <div className="detail-hero-content">
           <button className="back-btn" onClick={() => navigate(backPath)}>← {backLabel}</button>
@@ -104,17 +144,21 @@ export default function CoupleDetail() {
       <section className="detail-gallery">
         <div className="detail-gallery-header">
           <p className="label">Behind the Scenes</p>
-          <h2>Photos</h2>
+          <h2>Photos {photos.length > 0 && <span style={{ fontSize: '1rem', color: '#b8892a', fontWeight: 300 }}>({photos.length})</span>}</h2>
           <div className="divider" style={{ margin: '16px 0 0' }} />
         </div>
-        <div className="detail-grid">
-          {couple.photos.map((src, i) => (
-            <div key={i} className="detail-item" onClick={() => setLightbox(src)}>
-              <img src={thumbUrl(src)} alt={`${couple.names} ${i + 1}`} loading="lazy" />
-              <div className="detail-overlay"><span>View</span></div>
-            </div>
-          ))}
-        </div>
+        {photosLoading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}><div className="spinner-gold" /></div>
+        ) : (
+          <div className="detail-grid">
+            {photos.map((photo, i) => (
+              <div key={i} className="detail-item" onClick={() => setLightbox(photo.full)}>
+                <img src={photo.thumb} alt={`${couple.names} ${i + 1}`} loading="lazy" />
+                <div className="detail-overlay"><span>View</span></div>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="detail-actions">
           <button className="btn-primary" onClick={() => navigate('/contact')}>Book a Similar Session</button>
           <button className="btn-back" onClick={() => navigate(backPath)}>← Back to {backLabel}</button>

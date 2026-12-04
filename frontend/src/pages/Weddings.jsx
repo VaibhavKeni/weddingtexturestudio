@@ -44,7 +44,7 @@ export default function Weddings() {
           <p>From the quiet morning preparations to the last dance of the night, we're there for every chapter of your story.</p>
         </div>
         <div className="intro-image">
-          <img src="https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=700&q=80" alt="Wedding photography" />
+          <img src="https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=700&q=80" alt="Wedding photography" fetchpriority="high" />
         </div>
       </section>
 

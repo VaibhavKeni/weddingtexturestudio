@@ -24,6 +24,31 @@ app.use(cors({
 }))
 app.use(express.json())
 
+// ── Google Drive folder proxy (public) ─────────────────
+async function fetchDrivePhotos(folderId, apiKey) {
+  const url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+mimeType+contains+'image/'+and+trashed=false&fields=files(id,name)&orderBy=name&pageSize=1000&key=${apiKey}`
+  const r = await fetch(url)
+  const data = await r.json()
+  if (data.error) throw new Error(data.error.message)
+  return (data.files || []).map(f => ({
+    thumb: `https://drive.google.com/thumbnail?id=${f.id}&sz=w200`,
+    full: `https://drive.google.com/thumbnail?id=${f.id}&sz=w1600`,
+    id: f.id
+  }))
+}
+
+app.get('/api/drive-photos/public', async (req, res) => {
+  const { folderId } = req.query
+  if (!folderId) return res.status(400).json({ status: 'error', message: 'folderId required' })
+  try {
+    const [rows] = await pool.query('SELECT `value` FROM settings WHERE `key` = ?', ['google_drive_api_key'])
+    const apiKey = rows[0]?.value
+    if (!apiKey) return res.status(400).json({ status: 'error', message: 'API key not configured' })
+    const photos = await fetchDrivePhotos(folderId, apiKey)
+    res.json({ status: 'success', photos })
+  } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
+})
+
 // ── Google Drive folder proxy ────────────────────────────
 app.get('/api/drive-photos', authMiddleware, async (req, res) => {
   const { folderId } = req.query

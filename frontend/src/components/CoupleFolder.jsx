@@ -2,8 +2,12 @@ import { useNavigate } from 'react-router-dom'
 import './CoupleFolder.css'
 
 function thumbUrl(url) {
-  if (!url || !url.includes('cloudinary.com')) return url
-  return url.replace('/upload/', '/upload/w_400,c_fill,q_auto,f_auto/')
+  if (!url) return url
+  const clean = url.replace(/&amp;/g, '&')
+  const id = clean.match(/[?&]id=([^&]+)/)?.[1] || clean.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1]
+  if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w400`
+  if (url.includes('cloudinary.com')) return url.replace('/upload/', '/upload/w_400,c_fill,q_auto,f_auto/')
+  return url
 }
 
 export default function CoupleFolder({ couples, basePath, showDuration = false, loading = false }) {
@@ -17,16 +21,20 @@ export default function CoupleFolder({ couples, basePath, showDuration = false, 
       {couples.map(couple => {
         const key = couple.slug || couple.id
         const photos = Array.isArray(couple.photos) ? couple.photos : (couple.photos ? JSON.parse(couple.photos) : [])
+        const previewSrcs = photos.length > 0 ? photos.slice(0, 3) : (couple.cover ? [couple.cover] : [])
         const date = couple.event_date || couple.date || ''
         return (
           <div key={key} className="folder-card" onClick={() => navigate(`${basePath}/${key}`)}>
             <div className="folder-tab" />
             <div className="folder-body">
               <div className="folder-preview">
-                {photos.slice(0, 3).map((src, i) => (
-                  <img key={i} src={thumbUrl(src)} alt="" className={`preview-img preview-${i}`} loading="lazy" />
+                {previewSrcs.map((src, i) => (
+                  <img key={i} src={thumbUrl(src)} alt="" className={`preview-img preview-${i}`}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : 'low'}
+                  />
                 ))}
-                <div className="folder-count">{photos.length} Photos</div>
+                <div className="folder-count">{photos.length > 0 ? `${photos.length} Photos` : 'View Gallery'}</div>
               </div>
               <div className="folder-info">
                 <h3>{couple.names}</h3>
