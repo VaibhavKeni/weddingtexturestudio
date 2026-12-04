@@ -1,18 +1,16 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
-import { resolve, dirname } from 'path'
-import { fileURLToPath } from 'url'
-import pool from './backend/db.js'
+import pool from './db.js'
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-dotenv.config({ path: resolve(__dirname, '.env') })
+dotenv.config()
 
 const app = express()
 const PORT = process.env.PORT || 3001
 
 app.use(cors({
   origin: (origin, cb) => {
+    if (process.env.NODE_ENV === 'production') return cb(null, true)
     const allowed = [process.env.FRONTEND_URL, 'http://localhost:5173'].filter(Boolean)
     if (!origin || allowed.includes(origin)) cb(null, true)
     else cb(new Error('Not allowed by CORS'))

@@ -1,10 +1,6 @@
 import mysql from 'mysql2/promise'
 import dotenv from 'dotenv'
-import { resolve, dirname } from 'path'
-import { fileURLToPath } from 'url'
-
-const __dirname = dirname(fileURLToPath(import.meta.url))
-dotenv.config({ path: resolve(__dirname, '../.env') })
+dotenv.config()
 
 const pool = mysql.createPool({
   host:     process.env.DB_HOST,
