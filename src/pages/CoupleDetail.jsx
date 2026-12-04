@@ -97,14 +97,18 @@ export default function CoupleDetail() {
           const savedPhotos = Array.isArray(d.photos) ? d.photos : (d.photos ? JSON.parse(d.photos) : [])
           setCouple(d)
           if (savedPhotos.length > 0) {
-            setPhotos(savedPhotos.map(u => ({ thumb: driveThumb(u, 'w300'), full: driveThumb(u, 'w1200') })))
+            setPhotos(savedPhotos.map(u => (
+              u.startsWith('/api/img') || u.startsWith('http')
+                ? { thumb: u, full: u }
+                : { thumb: driveThumb(u, 'w300'), full: driveThumb(u, 'w1200') }
+            )))
           } else {
             const folderId = extractFolderId(d.drive_folder_link)
             if (folderId) {
               setPhotosLoading(true)
               fetch(`/api/drive-photos/public?folderId=${folderId}`)
                 .then(r => r.json())
-                .then(res => { if (res.status === 'success') setPhotos(res.photos.map(p => ({ thumb: proxyUrl(p.thumb), full: proxyUrl(p.full) }))) })
+                .then(res => { if (res.status === 'success') setPhotos(res.photos.map(p => ({ thumb: p.thumb, full: p.full }))) })
                 .catch(() => {})
                 .finally(() => setPhotosLoading(false))
             }
@@ -137,7 +141,7 @@ export default function CoupleDetail() {
 
       {/* Hero */}
       <section className="detail-hero">
-        {couple.cover && <img src={coverUrl(couple.cover)} alt={couple.names} className="detail-hero-bg" fetchpriority="high" />}
+        {couple.cover && <img src={couple.cover.startsWith('/api/img') ? couple.cover : coverUrl(couple.cover)} alt={couple.names} className="detail-hero-bg" fetchpriority="high" />}
         <div className="detail-hero-overlay" />
         <div className="detail-hero-content">
           <button className="back-btn" onClick={() => navigate(backPath)}>← {backLabel}</button>

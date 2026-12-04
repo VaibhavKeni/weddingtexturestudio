@@ -2,6 +2,16 @@ import { useState } from 'react'
 import './PageHero.css'
 import './ContactPage.css'
 
+const labels = {
+  fullName: 'Full Name *',
+  email: 'Email Address *',
+  phone: 'Phone Number',
+  eventDate: 'Event Date',
+  service: 'Service Interested In',
+  message: 'Tell Us About Your Event *',
+}
+const t = key => labels[key] ?? key
+
 export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', date: '', service: '', message: '' })
   const [sent, setSent] = useState(false)
@@ -13,7 +23,7 @@ export default function ContactPage() {
     try {
       const res = await fetch('/api/enquiries', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         body: JSON.stringify(form),
       })
       const data = await res.json()
@@ -98,26 +108,26 @@ export default function ContactPage() {
             <form onSubmit={handleSubmit} className="enquiry-form">
               <div className="form-row">
                 <div className="form-group">
-                  <label>Full Name *</label>
+                  <label>{t('fullName')}</label>
                   <input name="name" value={form.name} onChange={handleChange} placeholder="Your name" required />
                 </div>
                 <div className="form-group">
-                  <label>Email Address *</label>
+                  <label>{t('email')}</label>
                   <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="your@email.com" required />
                 </div>
               </div>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Phone Number</label>
+                  <label>{t('phone')}</label>
                   <input name="phone" value={form.phone} onChange={handleChange} placeholder="+91 00000 00000" />
                 </div>
                 <div className="form-group">
-                  <label>Event Date</label>
+                  <label>{t('eventDate')}</label>
                   <input name="date" type="date" value={form.date} onChange={handleChange} />
                 </div>
               </div>
               <div className="form-group">
-                <label>Service Interested In</label>
+                <label>{t('service')}</label>
                 <select name="service" value={form.service} onChange={handleChange}>
                   <option value="">Select a service...</option>
                   <option>Wedding Photography</option>
@@ -128,7 +138,7 @@ export default function ContactPage() {
                 </select>
               </div>
               <div className="form-group">
-                <label>Tell Us About Your Event *</label>
+                <label>{t('message')}</label>
                 <textarea name="message" rows={5} value={form.message} onChange={handleChange} placeholder="Venue, guest count, any special requests..." required />
               </div>
               <button type="submit" className="btn-primary submit-btn">Send Enquiry</button>

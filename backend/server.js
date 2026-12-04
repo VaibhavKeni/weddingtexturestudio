@@ -1,9 +1,12 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
+import { fileURLToPath } from 'url'
+import { dirname, join } from 'path'
 import pool from './db.js'
 
-dotenv.config()
+const __dirname = dirname(fileURLToPath(import.meta.url))
+dotenv.config({ path: join(__dirname, '.env') })
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -19,29 +22,70 @@ app.use(cors({
 }))
 app.use(express.json())
 
-function fixCoverUrl(url) {
-  if (!url) return url
+// ── Drive ID helpers ──────────────────────────────────────
+// Extract Drive file ID — never expose raw IDs to clients
+function extractDriveId(url) {
+  if (!url) return null
   const clean = url.replace(/&amp;/g, '&')
-  const id = clean.match(/[?&]id=([^&]+)/)?.[1] || clean.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1]
-  if (id) return `https://lh3.googleusercontent.com/d/${id}=w800`
-  return url
+  return clean.match(/[?&]id=([a-zA-Z0-9_-]+)/)?.[1] ||
+         clean.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1] ||
+         null
 }
 
-// ── Image Proxy ──────────────────────────────────────────
+// All Drive images are served through the proxy so IDs stay server-side
+function driveIdToProxied(id, size = 'w800') {
+  if (!id) return null
+  const encoded = encodeURIComponent(`https://lh3.googleusercontent.com/d/${id}=${size}`)
+  return `/api/img?url=${encoded}`
+}
+
+function fixCoverUrl(url) {
+  const id = extractDriveId(url)
+  return id ? driveIdToProxied(id, 'w800') : url
+}
+
+function proxyPhotos(raw, size = 'w1200') {
+  if (!raw) return []
+  return JSON.parse(raw).map(p => driveIdToProxied(extractDriveId(p), size) || p)
+}
+
+// ── SSRF allowlist ────────────────────────────────────────
+const ALLOWED_HOSTS = ['lh3.googleusercontent.com', 'www.googleapis.com']
+
+function assertAllowedUrl(rawUrl) {
+  const parsed = new URL(decodeURIComponent(rawUrl))
+  if (parsed.protocol !== 'https:' || !ALLOWED_HOSTS.includes(parsed.hostname))
+    throw new Error('URL not allowed')
+  return parsed.href
+}
+
+// ── CSRF: reject non-AJAX on state-changing endpoints ─────
+function requireXHR(req, res, next) {
+  if (req.headers['x-requested-with'] !== 'XMLHttpRequest')
+    return res.status(403).json({ status: 'error', message: 'Forbidden' })
+  next()
+}
+
+// ── Image Proxy ───────────────────────────────────────────
 app.get('/api/img', async (req, res) => {
   const { url } = req.query
   if (!url) return res.status(400).end()
   try {
-    const r = await fetch(decodeURIComponent(url))
+    const safeUrl = assertAllowedUrl(url)
+    const r = await fetch(safeUrl, {
+      headers: { Referer: '', 'Referrer-Policy': 'no-referrer' },
+    })
     if (!r.ok) return res.status(r.status).end()
-    res.set('Content-Type', r.headers.get('content-type') || 'image/jpeg')
+    const ct = r.headers.get('content-type') || ''
+    const safeContentType = /^image\/(jpeg|png|webp|gif|svg\+xml)/.test(ct) ? ct : 'image/jpeg'
+    res.set('Content-Type', safeContentType)
     res.set('Cache-Control', 'public, max-age=86400')
-    const buf = await r.arrayBuffer()
-    res.send(Buffer.from(buf))
-  } catch (err) { res.status(500).end() }
+    res.set('Content-Disposition', 'inline')
+    res.send(Buffer.from(await r.arrayBuffer()))
+  } catch { res.status(400).end() }
 })
 
-// ── Health check ─────────────────────────────────────────
+// ── Health check ──────────────────────────────────────────
 app.get('/api/test', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT 1 + 1 AS result')
@@ -53,27 +97,29 @@ app.get('/api/test', async (req, res) => {
 app.get('/api/drive-photos/public', async (req, res) => {
   const { folderId } = req.query
   if (!folderId) return res.status(400).json({ status: 'error', message: 'folderId required' })
-  if (!/^[a-zA-Z0-9_-]+$/.test(folderId))
+  if (!/^[a-zA-Z0-9_\-]+$/.test(folderId))
     return res.status(400).json({ status: 'error', message: 'Invalid folderId' })
   try {
     const [rows] = await pool.query('SELECT `value` FROM settings WHERE `key` = ?', ['google_drive_api_key'])
     const apiKey = rows[0]?.value || process.env.GOOGLE_DRIVE_API_KEY
     if (!apiKey) return res.status(400).json({ status: 'error', message: 'API key not configured' })
-    const url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+mimeType+contains+'image/'+and+trashed=false&fields=files(id,name)&orderBy=name&pageSize=1000&key=${apiKey}`
-    const r = await fetch(url)
+    const driveUrl = assertAllowedUrl(
+      `https://www.googleapis.com/drive/v3/files?q=%27${folderId}%27+in+parents+and+mimeType+contains+%27image/%27+and+trashed%3Dfalse&fields=files(id%2Cname)&orderBy=name&pageSize=1000&key=${encodeURIComponent(apiKey)}`
+    )
+    const r = await fetch(driveUrl)
     const data = await r.json()
     if (data.error) throw new Error(data.error.message)
+    // id intentionally omitted — never expose raw Drive IDs to clients
     const photos = (data.files || []).map(f => ({
-      thumb: `https://lh3.googleusercontent.com/d/${f.id}=w300`,
-      full: `https://lh3.googleusercontent.com/d/${f.id}=w1200`,
-      id: f.id
+      thumb: driveIdToProxied(f.id, 'w300'),
+      full: driveIdToProxied(f.id, 'w1200'),
     }))
     res.json({ status: 'success', photos })
-  } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load photos' }) }
 })
 
 // ── Enquiries (public POST) ───────────────────────────────
-app.post('/api/enquiries', async (req, res) => {
+app.post('/api/enquiries', requireXHR, async (req, res) => {
   const { name, email, phone, date, service, message } = req.body
   if (!name || !email || !message)
     return res.status(400).json({ status: 'error', message: 'name, email and message are required' })
@@ -83,16 +129,19 @@ app.post('/api/enquiries', async (req, res) => {
       [name, email, phone || null, date || null, service || null, message]
     )
     res.status(201).json({ status: 'success', message: 'Enquiry saved!', id: result.insertId })
-  } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to save enquiry' }) }
 })
 
 // ── Weddings (public) ─────────────────────────────────────
 app.get('/api/weddings/public', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM weddings ORDER BY created_at DESC')
-    rows.forEach(r => { r.photos = r.photos ? JSON.parse(r.photos) : []; r.cover = fixCoverUrl(r.cover || r.photos[0] || null) })
+    rows.forEach(r => {
+      r.photos = proxyPhotos(r.photos)
+      r.cover = fixCoverUrl(r.cover || r.photos[0] || null)
+    })
     res.json({ status: 'success', data: rows })
-  } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load weddings' }) }
 })
 
 app.get('/api/weddings/:slug', async (req, res) => {
@@ -100,19 +149,22 @@ app.get('/api/weddings/:slug', async (req, res) => {
     const [rows] = await pool.query('SELECT * FROM weddings WHERE slug = ?', [req.params.slug])
     if (!rows.length) return res.status(404).json({ status: 'error', message: 'Not found' })
     const row = rows[0]
-    row.photos = row.photos ? JSON.parse(row.photos) : []
+    row.photos = proxyPhotos(row.photos)
     row.cover = fixCoverUrl(row.cover || row.photos[0] || null)
     res.json({ status: 'success', data: row })
-  } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load wedding' }) }
 })
 
 // ── Couple Shoots (public) ────────────────────────────────
 app.get('/api/couple-shoots/public', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM couple_shoots ORDER BY created_at DESC')
-    rows.forEach(r => { r.photos = r.photos ? JSON.parse(r.photos) : []; r.cover = fixCoverUrl(r.cover || r.photos[0] || null) })
+    rows.forEach(r => {
+      r.photos = proxyPhotos(r.photos)
+      r.cover = fixCoverUrl(r.cover || r.photos[0] || null)
+    })
     res.json({ status: 'success', data: rows })
-  } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load couple shoots' }) }
 })
 
 app.get('/api/couple-shoots/:slug', async (req, res) => {
@@ -120,19 +172,22 @@ app.get('/api/couple-shoots/:slug', async (req, res) => {
     const [rows] = await pool.query('SELECT * FROM couple_shoots WHERE slug = ?', [req.params.slug])
     if (!rows.length) return res.status(404).json({ status: 'error', message: 'Not found' })
     const row = rows[0]
-    row.photos = row.photos ? JSON.parse(row.photos) : []
+    row.photos = proxyPhotos(row.photos)
     row.cover = fixCoverUrl(row.cover || row.photos[0] || null)
     res.json({ status: 'success', data: row })
-  } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load couple shoot' }) }
 })
 
 // ── Wedding Films (public) ────────────────────────────────
 app.get('/api/wedding-films/public', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM wedding_films ORDER BY created_at DESC')
-    rows.forEach(r => { r.photos = r.photos ? JSON.parse(r.photos) : []; r.films = r.films ? JSON.parse(r.films) : [] })
+    rows.forEach(r => {
+      r.photos = proxyPhotos(r.photos)
+      r.films = r.films ? JSON.parse(r.films) : []
+    })
     res.json({ status: 'success', data: rows })
-  } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load wedding films' }) }
 })
 
 app.get('/api/wedding-films/:slug', async (req, res) => {
@@ -140,10 +195,10 @@ app.get('/api/wedding-films/:slug', async (req, res) => {
     const [rows] = await pool.query('SELECT * FROM wedding_films WHERE slug = ?', [req.params.slug])
     if (!rows.length) return res.status(404).json({ status: 'error', message: 'Not found' })
     const row = rows[0]
-    row.photos = row.photos ? JSON.parse(row.photos) : []
+    row.photos = proxyPhotos(row.photos)
     row.films = row.films ? JSON.parse(row.films) : []
     res.json({ status: 'success', data: row })
-  } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load wedding film' }) }
 })
 
 // ── Testimonials (public GET) ─────────────────────────────
@@ -151,7 +206,7 @@ app.get('/api/testimonials/public', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM testimonials ORDER BY created_at DESC')
     res.json({ status: 'success', data: rows })
-  } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load testimonials' }) }
 })
 
 if (process.env.NODE_ENV !== 'production') {
