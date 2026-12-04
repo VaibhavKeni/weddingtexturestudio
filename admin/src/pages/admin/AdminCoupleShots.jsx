@@ -30,7 +30,7 @@ export default function AdminCoupleShots() {
       const d = await res.json()
       if (d.status !== 'success') { alert(d.message); return }
       setShowForm(false); setEditItem(null); fetchData()
-      navigate('/admin/dashboard/couple-shoots')
+      navigate('/dashboard/couple-shoots')
     } else {
       const res = await fetch('/api/couple-shoots', { method: 'POST', headers, body: JSON.stringify(form) })
       const d = await res.json()
@@ -51,7 +51,7 @@ export default function AdminCoupleShots() {
     setShowForm(true)
   }
 
-  if (slug) return <AdminDetailPage type="couple-shoots" isFilm={false} listPath="/admin/dashboard/couple-shoots" />
+  if (slug) return <AdminDetailPage type="couple-shoots" isFilm={false} listPath="/dashboard/couple-shoots" />
 
   if (loading) return <div className="admin-loading"><div className="spinner-gold" /></div>
 
@@ -63,5 +63,5 @@ export default function AdminCoupleShots() {
   )
 
   return <GalleryTab data={data} onAdd={() => setShowForm(true)} onEdit={openEdit} onDelete={handleDelete}
-    onDetail={r => navigate(`/admin/dashboard/couple-shoots/${r.slug}`)} />
+    onDetail={r => navigate(`/dashboard/couple-shoots/${r.slug}`)} />
 }

@@ -9,14 +9,14 @@ export default function AdminLayout() {
   const activeTab = tab || 'dashboard'
 
   if (!localStorage.getItem('admin_token')) {
-    navigate('/admin/login', { replace: true })
+    navigate('/login', { replace: true })
     return null
   }
 
   const token = localStorage.getItem('admin_token')
 
   useEffect(() => {
-    if (!localStorage.getItem('admin_token')) { navigate('/admin/login', { replace: true }); return }
+    if (!localStorage.getItem('admin_token')) { navigate('/login', { replace: true }); return }
     setAdmin(JSON.parse(localStorage.getItem('admin_user') || '{}'))
 
     const preventBack = () => {
@@ -34,7 +34,7 @@ export default function AdminLayout() {
   const logout = () => {
     localStorage.removeItem('admin_token')
     localStorage.removeItem('admin_user')
-    navigate('/admin/login', { replace: true })
+    navigate('/login', { replace: true })
   }
 
   const tabs = [
@@ -56,7 +56,7 @@ export default function AdminLayout() {
         <nav className="sidebar-nav">
           {tabs.map(t => (
             <button key={t.key} className={activeTab === t.key ? 'active' : ''}
-              onClick={() => navigate(`/admin/dashboard/${t.key}`)}>
+              onClick={() => navigate(`/dashboard/${t.key}`)}>
               {t.label}
             </button>
           ))}

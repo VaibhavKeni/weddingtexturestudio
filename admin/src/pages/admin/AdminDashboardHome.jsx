@@ -34,17 +34,15 @@ export default function AdminDashboardHome() {
   if (loading) return <div className="admin-loading"><div className="spinner-gold" /></div>
 
   const stats = [
-    { label: 'Enquiries', count: enquiries.length, icon: '📩', path: '/admin/dashboard/enquiries', color: '#b8892a' },
-    { label: 'Testimonials', count: testimonials.length, icon: '💬', path: '/admin/dashboard/testimonials', color: '#7a6a52' },
-    { label: 'Weddings', count: weddings.length, icon: '💍', path: '/admin/dashboard/weddings', color: '#b8892a' },
-    { label: 'Couple Shoots', count: coupleShots.length, icon: '📸', path: '/admin/dashboard/couple-shoots', color: '#7a6a52' },
-    { label: 'Wedding Films', count: weddingFilms.length, icon: '🎬', path: '/admin/dashboard/wedding-films', color: '#b8892a' },
+    { label: 'Enquiries', count: enquiries.length, icon: '📩', path: '/dashboard/enquiries', color: '#b8892a' },
+    { label: 'Testimonials', count: testimonials.length, icon: '💬', path: '/dashboard/testimonials', color: '#7a6a52' },
+    { label: 'Weddings', count: weddings.length, icon: '💍', path: '/dashboard/weddings', color: '#b8892a' },
+    { label: 'Couple Shoots', count: coupleShots.length, icon: '📸', path: '/dashboard/couple-shoots', color: '#7a6a52' },
+    { label: 'Wedding Films', count: weddingFilms.length, icon: '🎬', path: '/dashboard/wedding-films', color: '#b8892a' },
   ]
 
   return (
     <div className="dash-home">
-
-      {/* Stat Cards */}
       <div className="dash-stats">
         {stats.map(s => (
           <div key={s.label} className="stat-card" onClick={() => navigate(s.path)}>
@@ -57,11 +55,10 @@ export default function AdminDashboardHome() {
         ))}
       </div>
 
-      {/* Recent Enquiries */}
       <div className="dash-section">
         <div className="dash-section-header">
           <h3>📩 Recent Enquiries</h3>
-          <button className="btn-ghost" onClick={() => navigate('/admin/dashboard/enquiries')}>View All</button>
+          <button className="btn-ghost" onClick={() => navigate('/dashboard/enquiries')}>View All</button>
         </div>
         {enquiries.length === 0 ? <p className="upload-hint">No enquiries yet.</p> : (
           <table className="admin-table">
@@ -83,11 +80,10 @@ export default function AdminDashboardHome() {
         )}
       </div>
 
-      {/* Recent Testimonials */}
       <div className="dash-section">
         <div className="dash-section-header">
           <h3>💬 Recent Testimonials</h3>
-          <button className="btn-ghost" onClick={() => navigate('/admin/dashboard/testimonials')}>View All</button>
+          <button className="btn-ghost" onClick={() => navigate('/dashboard/testimonials')}>View All</button>
         </div>
         {testimonials.length === 0 ? <p className="upload-hint">No testimonials yet.</p> : (
           <table className="admin-table">
@@ -106,20 +102,18 @@ export default function AdminDashboardHome() {
         )}
       </div>
 
-      {/* Bottom 3 sections side by side */}
       <div className="dash-grid-3">
-
         <div className="dash-section">
           <div className="dash-section-header">
             <h3>💍 Weddings</h3>
-            <button className="btn-ghost" onClick={() => navigate('/admin/dashboard/weddings')}>View All</button>
+            <button className="btn-ghost" onClick={() => navigate('/dashboard/weddings')}>View All</button>
           </div>
           {weddings.length === 0 ? <p className="upload-hint">No weddings yet.</p> : (
             <table className="admin-table">
               <thead><tr><th>Names</th><th>Location</th><th>Date</th></tr></thead>
               <tbody>
                 {weddings.slice(0, 5).map(w => (
-                  <tr key={w.id} className="clickable-row" onDoubleClick={() => navigate(`/admin/dashboard/weddings/${w.slug}`)}>
+                  <tr key={w.id} className="clickable-row" onDoubleClick={() => navigate(`/dashboard/weddings/${w.slug}`)}>
                     <td><strong>{w.names}</strong></td>
                     <td>{w.location || '—'}</td>
                     <td>{w.event_date || '—'}</td>
@@ -133,14 +127,14 @@ export default function AdminDashboardHome() {
         <div className="dash-section">
           <div className="dash-section-header">
             <h3>📸 Couple Shoots</h3>
-            <button className="btn-ghost" onClick={() => navigate('/admin/dashboard/couple-shoots')}>View All</button>
+            <button className="btn-ghost" onClick={() => navigate('/dashboard/couple-shoots')}>View All</button>
           </div>
           {coupleShots.length === 0 ? <p className="upload-hint">No couple shoots yet.</p> : (
             <table className="admin-table">
               <thead><tr><th>Names</th><th>Location</th><th>Date</th></tr></thead>
               <tbody>
                 {coupleShots.slice(0, 5).map(c => (
-                  <tr key={c.id} className="clickable-row" onDoubleClick={() => navigate(`/admin/dashboard/couple-shoots/${c.slug}`)}>
+                  <tr key={c.id} className="clickable-row" onDoubleClick={() => navigate(`/dashboard/couple-shoots/${c.slug}`)}>
                     <td><strong>{c.names}</strong></td>
                     <td>{c.location || '—'}</td>
                     <td>{c.event_date || '—'}</td>
@@ -154,14 +148,14 @@ export default function AdminDashboardHome() {
         <div className="dash-section">
           <div className="dash-section-header">
             <h3>🎬 Wedding Films</h3>
-            <button className="btn-ghost" onClick={() => navigate('/admin/dashboard/wedding-films')}>View All</button>
+            <button className="btn-ghost" onClick={() => navigate('/dashboard/wedding-films')}>View All</button>
           </div>
           {weddingFilms.length === 0 ? <p className="upload-hint">No wedding films yet.</p> : (
             <table className="admin-table">
               <thead><tr><th>Names</th><th>Location</th><th>Duration</th></tr></thead>
               <tbody>
                 {weddingFilms.slice(0, 5).map(f => (
-                  <tr key={f.id} className="clickable-row" onDoubleClick={() => navigate(`/admin/dashboard/wedding-films/${f.slug}`)}>
+                  <tr key={f.id} className="clickable-row" onDoubleClick={() => navigate(`/dashboard/wedding-films/${f.slug}`)}>
                     <td><strong>{f.names}</strong></td>
                     <td>{f.location || '—'}</td>
                     <td>{f.duration || '—'}</td>
@@ -171,7 +165,6 @@ export default function AdminDashboardHome() {
             </table>
           )}
         </div>
-
       </div>
     </div>
   )
