@@ -4,9 +4,13 @@ import './CoupleFolder.css'
 function thumbUrl(url) {
   if (!url) return url
   const clean = url.replace(/&amp;/g, '&')
+  // lh3 URL already (from backend fixCoverUrl or drive-photos)
+  const lh3id = clean.match(/\/d\/([a-zA-Z0-9_-]+)=/)?.[1]
+  if (lh3id) return `/api/img?url=${encodeURIComponent(`https://lh3.googleusercontent.com/d/${lh3id}=w300`)}`
+  // drive.google.com URL
   const id = clean.match(/[?&]id=([^&]+)/)?.[1] || clean.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1]
-  if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w400`
-  if (url.includes('cloudinary.com')) return url.replace('/upload/', '/upload/w_400,c_fill,q_auto,f_auto/')
+  if (id) return `/api/img?url=${encodeURIComponent(`https://lh3.googleusercontent.com/d/${id}=w300`)}`
+  if (url.includes('cloudinary.com')) return url.replace('/upload/', '/upload/w_300,c_fill,q_auto,f_auto/')
   return url
 }
 
@@ -32,6 +36,8 @@ export default function CoupleFolder({ couples, basePath, showDuration = false, 
                   <img key={i} src={thumbUrl(src)} alt="" className={`preview-img preview-${i}`}
                     loading={i === 0 ? 'eager' : 'lazy'}
                     fetchpriority={i === 0 ? 'high' : 'low'}
+                    decoding="async"
+                    width="200" height="150"
                   />
                 ))}
                 <div className="folder-count">{photos.length > 0 ? `${photos.length} Photos` : 'View Gallery'}</div>

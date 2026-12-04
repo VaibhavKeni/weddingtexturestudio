@@ -18,6 +18,28 @@ app.use(cors({
 }))
 app.use(express.json())
 
+function fixCoverUrl(url) {
+  if (!url) return url
+  const clean = url.replace(/&amp;/g, '&')
+  const id = clean.match(/[?&]id=([^&]+)/)?.[1] || clean.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1]
+  if (id) return `https://lh3.googleusercontent.com/d/${id}=w800`
+  return url
+}
+
+// ── Image Proxy ──────────────────────────────────────────
+app.get('/api/img', async (req, res) => {
+  const { url } = req.query
+  if (!url) return res.status(400).end()
+  try {
+    const r = await fetch(decodeURIComponent(url))
+    if (!r.ok) return res.status(r.status).end()
+    res.set('Content-Type', r.headers.get('content-type') || 'image/jpeg')
+    res.set('Cache-Control', 'public, max-age=86400')
+    const buf = await r.arrayBuffer()
+    res.send(Buffer.from(buf))
+  } catch (err) { res.status(500).end() }
+})
+
 // ── Health check ─────────────────────────────────────────
 app.get('/api/test', async (req, res) => {
   try {
@@ -34,15 +56,15 @@ app.get('/api/drive-photos/public', async (req, res) => {
     return res.status(400).json({ status: 'error', message: 'Invalid folderId' })
   try {
     const [rows] = await pool.query('SELECT `value` FROM settings WHERE `key` = ?', ['google_drive_api_key'])
-    const apiKey = rows[0]?.value
+    const apiKey = rows[0]?.value || process.env.GOOGLE_DRIVE_API_KEY
     if (!apiKey) return res.status(400).json({ status: 'error', message: 'API key not configured' })
     const url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+mimeType+contains+'image/'+and+trashed=false&fields=files(id,name)&orderBy=name&pageSize=1000&key=${apiKey}`
     const r = await fetch(url)
     const data = await r.json()
     if (data.error) throw new Error(data.error.message)
     const photos = (data.files || []).map(f => ({
-      thumb: `https://drive.google.com/thumbnail?id=${f.id}&sz=w200`,
-      full: `https://drive.google.com/thumbnail?id=${f.id}&sz=w1600`,
+      thumb: `https://lh3.googleusercontent.com/d/${f.id}=w300`,
+      full: `https://lh3.googleusercontent.com/d/${f.id}=w1200`,
       id: f.id
     }))
     res.json({ status: 'success', photos })
@@ -67,7 +89,7 @@ app.post('/api/enquiries', async (req, res) => {
 app.get('/api/weddings/public', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM weddings ORDER BY created_at DESC')
-    rows.forEach(r => { r.photos = r.photos ? JSON.parse(r.photos) : []; r.cover = r.cover || r.photos[0] || null })
+    rows.forEach(r => { r.photos = r.photos ? JSON.parse(r.photos) : []; r.cover = fixCoverUrl(r.cover || r.photos[0] || null) })
     res.json({ status: 'success', data: rows })
   } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
 })
@@ -78,7 +100,7 @@ app.get('/api/weddings/:slug', async (req, res) => {
     if (!rows.length) return res.status(404).json({ status: 'error', message: 'Not found' })
     const row = rows[0]
     row.photos = row.photos ? JSON.parse(row.photos) : []
-    row.cover = row.cover || row.photos[0] || null
+    row.cover = fixCoverUrl(row.cover || row.photos[0] || null)
     res.json({ status: 'success', data: row })
   } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
 })
@@ -87,7 +109,7 @@ app.get('/api/weddings/:slug', async (req, res) => {
 app.get('/api/couple-shoots/public', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM couple_shoots ORDER BY created_at DESC')
-    rows.forEach(r => { r.photos = r.photos ? JSON.parse(r.photos) : []; r.cover = r.cover || r.photos[0] || null })
+    rows.forEach(r => { r.photos = r.photos ? JSON.parse(r.photos) : []; r.cover = fixCoverUrl(r.cover || r.photos[0] || null) })
     res.json({ status: 'success', data: rows })
   } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
 })
@@ -98,7 +120,7 @@ app.get('/api/couple-shoots/:slug', async (req, res) => {
     if (!rows.length) return res.status(404).json({ status: 'error', message: 'Not found' })
     const row = rows[0]
     row.photos = row.photos ? JSON.parse(row.photos) : []
-    row.cover = row.cover || row.photos[0] || null
+    row.cover = fixCoverUrl(row.cover || row.photos[0] || null)
     res.json({ status: 'success', data: row })
   } catch (err) { res.status(500).json({ status: 'error', message: err.message }) }
 })

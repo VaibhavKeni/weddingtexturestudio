@@ -1,22 +1,34 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import './CoupleDetail.css'
 
-function driveThumb(url, size = 'w800') {
-  if (!url) return url
+function proxyUrl(lh3url) {
+  if (!lh3url) return lh3url
+  return `/api/img?url=${encodeURIComponent(lh3url)}`
+}
+
+function extractId(url) {
+  if (!url) return null
   const clean = url.replace(/&amp;/g, '&')
-  const id = clean.match(/[?&]id=([^&]+)/)?.[1] || clean.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1]
-  if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=${size}`
-  if (url.includes('cloudinary.com')) return url.replace('/upload/', '/upload/w_600,c_fill,q_auto,f_auto/')
+  return clean.match(/\/d\/([a-zA-Z0-9_-]+)[=?]/)?.[1]
+    || clean.match(/[?&]id=([^&]+)/)?.[1]
+    || clean.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1]
+    || null
+}
+
+function driveThumb(url, size = 'w300') {
+  if (!url) return url
+  const id = extractId(url)
+  if (id) return proxyUrl(`https://lh3.googleusercontent.com/d/${id}=${size}`)
+  if (url.includes('cloudinary.com')) return url.replace('/upload/', '/upload/w_300,c_fill,q_auto,f_auto/')
   return url
 }
 
 function coverUrl(url) {
   if (!url) return url
-  const clean = url.replace(/&amp;/g, '&')
-  const id = clean.match(/[?&]id=([^&]+)/)?.[1] || clean.match(/\/d\/([a-zA-Z0-9_-]+)/)?.[1]
-  if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w1600`
-  if (url.includes('cloudinary.com')) return url.replace('/upload/', '/upload/w_1600,c_fill,q_auto,f_auto/')
+  const id = extractId(url)
+  if (id) return proxyUrl(`https://lh3.googleusercontent.com/d/${id}=w1200`)
+  if (url.includes('cloudinary.com')) return url.replace('/upload/', '/upload/w_1200,c_fill,q_auto,f_auto/')
   return url
 }
 
@@ -29,6 +41,32 @@ function extractFolderId(link) {
   } catch {}
   const match = link?.match(/folders\/([a-zA-Z0-9_-]+)/)
   return match ? match[1] : null
+}
+
+// Lazy image with blur placeholder
+function LazyImg({ src, full, alt, onClick }) {
+  const ref = useRef()
+  const [loaded, setLoaded] = useState(false)
+  const [inView, setInView] = useState(false)
+
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); obs.disconnect() } }, { rootMargin: '200px' })
+    if (ref.current) obs.observe(ref.current)
+    return () => obs.disconnect()
+  }, [])
+
+  return (
+    <div ref={ref} className="detail-item" onClick={onClick}
+      style={{ background: '#1a1a1a', minHeight: '200px' }}>
+      {inView && (
+        <img src={src} alt={alt} decoding="async"
+          style={{ opacity: loaded ? 1 : 0, transition: 'opacity 0.3s' }}
+          onLoad={() => setLoaded(true)}
+        />
+      )}
+      <div className="detail-overlay"><span>View</span></div>
+    </div>
+  )
 }
 
 export default function CoupleDetail() {
@@ -59,14 +97,14 @@ export default function CoupleDetail() {
           const savedPhotos = Array.isArray(d.photos) ? d.photos : (d.photos ? JSON.parse(d.photos) : [])
           setCouple(d)
           if (savedPhotos.length > 0) {
-            setPhotos(savedPhotos.map(u => ({ thumb: driveThumb(u, 'w600'), full: driveThumb(u, 'w1600') })))
+            setPhotos(savedPhotos.map(u => ({ thumb: driveThumb(u, 'w300'), full: driveThumb(u, 'w1200') })))
           } else {
             const folderId = extractFolderId(d.drive_folder_link)
             if (folderId) {
               setPhotosLoading(true)
               fetch(`/api/drive-photos/public?folderId=${folderId}`)
                 .then(r => r.json())
-                .then(res => { if (res.status === 'success') setPhotos(res.photos) })
+                .then(res => { if (res.status === 'success') setPhotos(res.photos.map(p => ({ thumb: proxyUrl(p.thumb), full: proxyUrl(p.full) }))) })
                 .catch(() => {})
                 .finally(() => setPhotosLoading(false))
             }
@@ -152,10 +190,7 @@ export default function CoupleDetail() {
         ) : (
           <div className="detail-grid">
             {photos.map((photo, i) => (
-              <div key={i} className="detail-item" onClick={() => setLightbox(photo.full)}>
-                <img src={photo.thumb} alt={`${couple.names} ${i + 1}`} loading="lazy" />
-                <div className="detail-overlay"><span>View</span></div>
-              </div>
+              <LazyImg key={i} src={photo.thumb} full={photo.full} alt={`${couple.names} ${i + 1}`} onClick={() => setLightbox(photo.full)} />
             ))}
           </div>
         )}
