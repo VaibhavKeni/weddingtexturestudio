@@ -1,9 +1,12 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
-import pool from './db.js'
+import { resolve, dirname } from 'path'
+import { fileURLToPath } from 'url'
+import pool from './backend/db.js'
 
-dotenv.config()
+const __dirname = dirname(fileURLToPath(import.meta.url))
+dotenv.config({ path: resolve(__dirname, '.env') })
 
 const app = express()
 const PORT = process.env.PORT || 3001
