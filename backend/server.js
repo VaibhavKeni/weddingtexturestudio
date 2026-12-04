@@ -11,8 +11,10 @@ const app = express()
 const PORT = process.env.PORT || 3001
 
 const allowedOrigins = [
+  'http://localhost:5173',
   'http://localhost:5174',
   process.env.FRONTEND_URL,
+  process.env.ADMIN_URL,
 ].filter(Boolean)
 
 app.use(cors({
@@ -407,10 +409,15 @@ app.delete('/api/wedding-films/:id', authMiddleware, async (req, res) => {
 
 
 // ── Start ────────────────────────────────────────────────
-app.listen(PORT, async () => {
-  await migrateDB()
-  await seedAdmin()
-  console.log(`✅ Server running at http://localhost:${PORT}`)
-  console.log(`   DB: ${process.env.DB_NAME} @ ${process.env.DB_HOST}`)
-  console.log(`   Test: http://localhost:${PORT}/api/test`)
-})
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(PORT, async () => {
+    await migrateDB()
+    await seedAdmin()
+    console.log(`✅ Server running at http://localhost:${PORT}`)
+  })
+} else {
+  migrateDB()
+  seedAdmin()
+}
+
+export default app
