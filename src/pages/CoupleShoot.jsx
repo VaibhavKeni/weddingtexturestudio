@@ -1,6 +1,6 @@
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CoupleFolder from '../components/CoupleFolder'
-import { coupleShoots } from '../data/couples'
 import './PageHero.css'
 import './CoupleShoot.css'
 
@@ -15,6 +15,16 @@ const locations = [
 
 export default function CoupleShoot() {
   const navigate = useNavigate()
+  const [couples, setCouples] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch('/api/couple-shoots/public')
+      .then(r => r.json())
+      .then(data => { if (data.status === 'success') setCouples(data.data) })
+      .catch(console.error)
+      .finally(() => setLoading(false))
+  }, [])
 
   return (
     <main>
@@ -66,7 +76,7 @@ export default function CoupleShoot() {
           <h2>Couple Gallery</h2>
           <div className="divider" />
         </div>
-        <CoupleFolder couples={coupleShoots} basePath="/couple-shoots" />
+        <CoupleFolder couples={couples} basePath="/couple-shoots" loading={loading} />
       </section>
 
       {/* Pricing */}

@@ -1,6 +1,6 @@
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CoupleFolder from '../components/CoupleFolder'
-import { weddingFilmCouples } from '../data/couples'
 import './PageHero.css'
 import './WeddingFilms.css'
 
@@ -40,6 +40,16 @@ const features = [
 
 export default function WeddingFilms() {
   const navigate = useNavigate()
+  const [couples, setCouples] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch('/api/wedding-films/public')
+      .then(r => r.json())
+      .then(data => { if (data.status === 'success') setCouples(data.data) })
+      .catch(console.error)
+      .finally(() => setLoading(false))
+  }, [])
 
   return (
     <main>
@@ -91,7 +101,7 @@ export default function WeddingFilms() {
           <h2>Featured Films</h2>
           <div className="divider" />
         </div>
-        <CoupleFolder couples={weddingFilmCouples} basePath="/wedding-films" showDuration />
+        <CoupleFolder couples={couples} basePath="/wedding-films" showDuration loading={loading} />
       </section>
 
       {/* Packages */}
