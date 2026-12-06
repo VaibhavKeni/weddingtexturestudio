@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import CustomCursor from './components/CustomCursor'
 import { useState, useEffect } from 'react'
+import { FaWhatsapp } from 'react-icons/fa'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -19,18 +20,35 @@ function ScrollToTop() {
     window.addEventListener('scroll', onScroll)
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-  if (!visible) return null
   return (
-    <button
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      style={{
-        position: 'fixed', bottom: '2rem', right: '2rem', zIndex: 9999,
-        background: '#c9a84c', color: '#fff', border: 'none',
-        borderRadius: '50%', width: '44px', height: '44px',
-        fontSize: '1.3rem', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
-      }}
-      aria-label="Back to top"
-    >↑</button>
+    <div style={{ position: 'fixed', bottom: '2rem', right: '2rem', zIndex: 9999, display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
+      <a
+        href="https://wa.me/918082534254"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="WhatsApp"
+        style={{
+          background: '#25D366', color: '#fff', border: 'none',
+          borderRadius: '50%', width: '44px', height: '44px',
+          fontSize: '1.5rem', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          textDecoration: 'none'
+        }}
+      >
+        <FaWhatsapp />
+      </a>
+      {visible && (
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          style={{
+            background: '#c9a84c', color: '#fff', border: 'none',
+            borderRadius: '50%', width: '44px', height: '44px',
+            fontSize: '1.3rem', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
+          }}
+          aria-label="Back to top"
+        >↑</button>
+      )}
+    </div>
   )
 }
 

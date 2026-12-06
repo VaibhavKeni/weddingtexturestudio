@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { FaInstagram, FaFacebook, FaYoutube } from 'react-icons/fa'
 import './Footer.css'
 
 const links = [
@@ -32,13 +33,13 @@ export default function Footer() {
         <div className="footer-social">
           <strong>Follow Us</strong>
           <div className="social-links">
-            <a href="#" aria-label="Instagram">📸 Instagram</a>
-            <a href="#" aria-label="Facebook">👍 Facebook</a>
-            <a href="#" aria-label="YouTube">▶️ YouTube</a>
+            <a href="https://www.instagram.com/wedding_texture.studios" aria-label="Instagram"><FaInstagram /> Instagram</a>
+            <a href="#" aria-label="Facebook"><FaFacebook /> Facebook</a>
+            <a href="#" aria-label="YouTube"><FaYoutube /> YouTube</a>
           </div>
           <div className="footer-contact">
-            <p>📞 +91 98765 43210</p>
-            <p>✉️ hello@weddingtexturestudio.com</p>
+            <p>+91 80825 34254 / +91 87666 11758</p>
+            <p>texturestudios123@gmail.com</p>
           </div>
         </div>
       </div>
