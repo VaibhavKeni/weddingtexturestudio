@@ -21,22 +21,35 @@
 }
 
 .logo {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.45rem;
-  font-weight: 400;
-  color: #fff;
   text-decoration: none;
-  letter-spacing: 2px;
-  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.navbar.scrolled .logo { color: var(--text, #3a2e1e); }
+.logo-text {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 2px;
+  color: #fff;
+  transition: color 0.3s;
+  white-space: nowrap;
+}
 
-.logo span {
-  background: linear-gradient(135deg, #e8c97a, #b8892a);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.navbar.scrolled .logo-text { color: #3a2e1e; }
+
+.logo-img {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+  transition: all 0.3s;
+  filter: brightness(0) invert(1);
+}
+
+.navbar.scrolled .logo-img {
+  height: 60px;
+  filter: brightness(0);
 }
 
 .nav-links {

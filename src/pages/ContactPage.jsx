@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { HiLocationMarker, HiPhone, HiMail, HiClock } from 'react-icons/hi'
+import { FaInstagram, FaFacebook, FaYoutube } from 'react-icons/fa'
 import './PageHero.css'
 import './ContactPage.css'
 
@@ -53,32 +55,33 @@ export default function ContactPage() {
         <div className="contact-details">
           <p className="label">Reach Out</p>
           <h2>Get In Touch</h2>
-          <div className="divider" style={{ margin: '20px 0 36px' }} />
+          <p className="contact-tagline">We're here to make your special day unforgettable. Reach out and let's start planning.</p>
+          <div className="divider" style={{ margin: '24px 0 40px' }} />
 
           <div className="detail-items">
             <div className="detail-item">
-              <span className="detail-icon">📍</span>
+              <span className="detail-icon"><HiLocationMarker /></span>
               <div>
                 <strong>Studio Location</strong>
                 <p>Mumbai, Maharashtra, India</p>
               </div>
             </div>
             <div className="detail-item">
-              <span className="detail-icon">📞</span>
+              <span className="detail-icon"><HiPhone /></span>
               <div>
                 <strong>Phone / WhatsApp</strong>
-                <p>+91 98765 43210</p>
+                <p>+91 80825 34254 / +91 87666 11758</p>
               </div>
             </div>
             <div className="detail-item">
-              <span className="detail-icon">✉️</span>
+              <span className="detail-icon"><HiMail /></span>
               <div>
                 <strong>Email</strong>
-                <p>hello@weddingtexturestudio.com</p>
+                <p>texturestudios123@gmail.com</p>
               </div>
             </div>
             <div className="detail-item">
-              <span className="detail-icon">🕐</span>
+              <span className="detail-icon"><HiClock /></span>
               <div>
                 <strong>Working Hours</strong>
                 <p>Monday – Saturday: 9am – 7pm</p>
@@ -87,9 +90,9 @@ export default function ContactPage() {
           </div>
 
           <div className="social-row">
-            <a href="#" className="social-btn">📸 Instagram</a>
-            <a href="#" className="social-btn">👍 Facebook</a>
-            <a href="#" className="social-btn">▶️ YouTube</a>
+            <a href="https://www.instagram.com/wedding_texture.studios" className="social-btn"><FaInstagram /> Instagram</a>
+            <a href="#" className="social-btn"><FaFacebook /> Facebook</a>
+            <a href="#" className="social-btn"><FaYoutube /> YouTube</a>
           </div>
         </div>
 

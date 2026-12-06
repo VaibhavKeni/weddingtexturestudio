@@ -31,7 +31,8 @@ export default function Navbar() {
   return (
     <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
       <NavLink to="/" className="logo">
-        Wedding<span>Texture</span>Studio
+        <img src="/Logo/06. Texture Studios Logo -White PNG.png" alt="Wedding Texture Studio" className="logo-img" />
+        <span className="logo-text">Wedding Texture Studio</span>
       </NavLink>
       <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
         <span /><span /><span />
