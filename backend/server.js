@@ -1,5 +1,9 @@
 import express from 'express'
 import cors from 'cors'
+import helmet from 'helmet'
+import rateLimit from 'express-rate-limit'
+import xss from 'xss'
+import validator from 'validator'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
@@ -11,16 +15,28 @@ dotenv.config({ path: join(__dirname, '.env') })
 const app = express()
 const PORT = process.env.PORT || 3001
 
+// ── Security headers ─────────────────────────────────────
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' }, // allow proxied images
+  contentSecurityPolicy: false, // managed by frontend
+}))
+
+// ── CORS ─────────────────────────────────────────────────
+const allowedOrigins = [process.env.FRONTEND_URL, 'http://localhost:5173'].filter(Boolean)
 app.use(cors({
   origin: (origin, cb) => {
-    if (process.env.NODE_ENV === 'production') return cb(null, true)
-    const allowed = [process.env.FRONTEND_URL, 'http://localhost:5173'].filter(Boolean)
-    if (!origin || allowed.includes(origin)) cb(null, true)
+    if (!origin || allowedOrigins.includes(origin)) cb(null, true)
     else cb(new Error('Not allowed by CORS'))
   },
   credentials: true,
 }))
-app.use(express.json())
+
+// ── Rate limiting ─────────────────────────────────────────
+const apiLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100, standardHeaders: true, legacyHeaders: false })
+const enquiryLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: { status: 'error', message: 'Too many enquiries, try again later.' } })
+app.use('/api/', apiLimiter)
+
+app.use(express.json({ limit: '10kb' }))
 
 // ── Drive ID helpers ──────────────────────────────────────
 // Extract Drive file ID — never expose raw IDs to clients
@@ -61,7 +77,9 @@ function assertAllowedUrl(rawUrl) {
 
 // ── CSRF: reject non-AJAX on state-changing endpoints ─────
 function requireXHR(req, res, next) {
-  if (req.headers['x-requested-with'] !== 'XMLHttpRequest')
+  const origin = req.headers.origin || ''
+  const xhr = req.headers['x-requested-with'] === 'XMLHttpRequest'
+  if (!xhr && !allowedOrigins.includes(origin))
     return res.status(403).json({ status: 'error', message: 'Forbidden' })
   next()
 }
@@ -81,6 +99,8 @@ app.get('/api/img', async (req, res) => {
     res.set('Content-Type', safeContentType)
     res.set('Cache-Control', 'public, max-age=86400')
     res.set('Content-Disposition', 'inline')
+    res.set('X-Content-Type-Options', 'nosniff')
+    res.set('X-Frame-Options', 'DENY')
     res.send(Buffer.from(await r.arrayBuffer()))
   } catch { res.status(400).end() }
 })
@@ -119,14 +139,26 @@ app.get('/api/drive-photos/public', async (req, res) => {
 })
 
 // ── Enquiries (public POST) ───────────────────────────────
-app.post('/api/enquiries', requireXHR, async (req, res) => {
+app.post('/api/enquiries', enquiryLimiter, requireXHR, async (req, res) => {
   const { name, email, phone, date, service, message } = req.body
   if (!name || !email || !message)
     return res.status(400).json({ status: 'error', message: 'name, email and message are required' })
+  if (!validator.isEmail(email))
+    return res.status(400).json({ status: 'error', message: 'Invalid email address' })
+  if (phone && !validator.isMobilePhone(phone, 'any'))
+    return res.status(400).json({ status: 'error', message: 'Invalid phone number' })
+  const safe = {
+    name:    xss(String(name).trim().slice(0, 100)),
+    email:   validator.normalizeEmail(email),
+    phone:   phone ? xss(String(phone).trim().slice(0, 20)) : null,
+    date:    date || null,
+    service: service ? xss(String(service).trim().slice(0, 100)) : null,
+    message: xss(String(message).trim().slice(0, 2000)),
+  }
   try {
     const [result] = await pool.query(
       'INSERT INTO enquiries (name, email, phone, event_date, service, message) VALUES (?, ?, ?, ?, ?, ?)',
-      [name, email, phone || null, date || null, service || null, message]
+      [safe.name, safe.email, safe.phone, safe.date, safe.service, safe.message]
     )
     res.status(201).json({ status: 'success', message: 'Enquiry saved!', id: result.insertId })
   } catch { res.status(500).json({ status: 'error', message: 'Failed to save enquiry' }) }
