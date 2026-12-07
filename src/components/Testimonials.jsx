@@ -44,7 +44,9 @@ export default function Testimonials() {
             start: 'top top',
             end: `+=${cards.length * 300 + 200}`,
             pin: true,
+            pinSpacing: true,
             scrub: 1,
+            anticipatePin: 1,
           }
         })
 
