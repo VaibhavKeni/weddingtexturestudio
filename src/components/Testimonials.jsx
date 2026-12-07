@@ -26,6 +26,7 @@ export default function Testimonials() {
   const displayed = (testimonials.length >= 4 ? testimonials : fallback).slice(0, 4)
 
   useEffect(() => {
+    let ctx
     const raf = requestAnimationFrame(() => {
       const section = sectionRef.current
       if (!section) return
@@ -33,8 +34,7 @@ export default function Testimonials() {
       const header = section.querySelector('.t-header')
       if (!cards.length) return
 
-      const ctx = gsap.context(() => {
-        // set initial states
+      ctx = gsap.context(() => {
         gsap.set(header, { opacity: 0, y: 30 })
         gsap.set(cards, { opacity: 0, y: 60, scale: 0.95 })
 
@@ -50,20 +50,18 @@ export default function Testimonials() {
           }
         })
 
-        // header first
         tl.to(header, { opacity: 1, y: 0, ease: 'none', duration: 0.4 })
-
-        // then each card one by one left to right
         cards.forEach(card => {
           tl.to(card, { opacity: 1, y: 0, scale: 1, ease: 'none', duration: 0.5 }, '>')
         })
       })
-
-      return () => ctx.revert()
     })
 
-    return () => cancelAnimationFrame(raf)
-  }, [])
+    return () => {
+      cancelAnimationFrame(raf)
+      ctx?.revert()
+    }
+  }, [displayed])
 
   return (
     <section className="testimonials" ref={sectionRef}>
