@@ -201,6 +201,67 @@ app.get('/api/wedding-films/:slug', async (req, res) => {
   } catch { res.status(500).json({ status: 'error', message: 'Failed to load wedding film' }) }
 })
 
+// ── Homepage photos (public) ─────────────────────────────
+app.get('/api/homepage/public', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT drive_folder_link FROM homepage ORDER BY id ASC LIMIT 1')
+    if (!rows.length) return res.json({ status: 'success', photos: [] })
+    const folderId = rows[0].drive_folder_link.match(/folders\/([a-zA-Z0-9_-]+)/)?.[1]
+    if (!folderId) return res.json({ status: 'success', photos: [] })
+    const [keyRows] = await pool.query('SELECT `value` FROM settings WHERE `key` = ?', ['google_drive_api_key'])
+    const apiKey = keyRows[0]?.value || process.env.GOOGLE_DRIVE_API_KEY
+    if (!apiKey) return res.status(400).json({ status: 'error', message: 'API key not configured' })
+    const driveUrl = assertAllowedUrl(
+      `https://www.googleapis.com/drive/v3/files?q=%27${folderId}%27+in+parents+and+mimeType+contains+%27image/%27+and+trashed%3Dfalse&fields=files(id%2Cname)&orderBy=name&pageSize=1000&key=${encodeURIComponent(apiKey)}`
+    )
+    const r = await fetch(driveUrl)
+    const data = await r.json()
+    if (data.error) throw new Error(data.error.message)
+    const photos = (data.files || []).map(f => ({ src: driveIdToProxied(f.id, 'w800'), name: f.name }))
+    res.json({ status: 'success', photos })
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load homepage photos' }) }
+})
+
+// ── Gallery (public) ─────────────────────────────────────
+app.get('/api/gallery/public', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT drive_folder_link FROM gallery ORDER BY id ASC LIMIT 1')
+    if (!rows.length) return res.json({ status: 'success', photos: [] })
+
+    const folderUrl = rows[0].drive_folder_link
+    const folderId = folderUrl.match(/folders\/([a-zA-Z0-9_-]+)/)?.[1]
+    if (!folderId) return res.json({ status: 'success', photos: [] })
+
+    const [keyRows] = await pool.query('SELECT `value` FROM settings WHERE `key` = ?', ['google_drive_api_key'])
+    const apiKey = keyRows[0]?.value || process.env.GOOGLE_DRIVE_API_KEY
+    if (!apiKey) return res.status(400).json({ status: 'error', message: 'API key not configured' })
+
+    const driveUrl = assertAllowedUrl(
+      `https://www.googleapis.com/drive/v3/files?q=%27${folderId}%27+in+parents+and+mimeType+contains+%27image/%27+and+trashed%3Dfalse&fields=files(id%2Cname%2CimageMediaMetadata)&orderBy=name&pageSize=1000&key=${encodeURIComponent(apiKey)}`
+    )
+    const r = await fetch(driveUrl)
+    const data = await r.json()
+    if (data.error) throw new Error(data.error.message)
+
+    const photos = (data.files || []).map(f => {
+      const w = f.imageMediaMetadata?.width || 1
+      const h = f.imageMediaMetadata?.height || 1
+      const ratio = w / h
+      // portrait (<0.8): tall | landscape (>1.4): wide | square: normal
+      const span = ratio < 0.8 ? 'tall' : ratio > 1.4 ? 'wide' : ''
+      return {
+        thumb: driveIdToProxied(f.id, 'w600'),
+        full:  driveIdToProxied(f.id, 'w1600'),
+        name:  f.name,
+        width: w,
+        height: h,
+        span,
+      }
+    })
+    res.json({ status: 'success', photos })
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load gallery' }) }
+})
+
 // ── Testimonials (public GET) ─────────────────────────────
 app.get('/api/testimonials/public', async (req, res) => {
   try {

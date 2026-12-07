@@ -1,47 +1,151 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import './Gallery.css'
 
-const photos = [
-  { id: 1, src: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600&q=80', alt: 'Wedding couple', span: 'tall' },
-  { id: 2, src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&q=80', alt: 'Bride portrait' },
-  { id: 3, src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600&q=80', alt: 'Wedding rings' },
-  { id: 4, src: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=600&q=80', alt: 'Couple walking', span: 'wide' },
-  { id: 5, src: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&q=80', alt: 'Wedding ceremony' },
-  { id: 6, src: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=600&q=80', alt: 'Reception dance', span: 'tall' },
-  { id: 7, src: 'https://images.unsplash.com/photo-1529636798458-92182e662485?w=600&q=80', alt: 'Bridal details' },
-  { id: 8, src: 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?w=600&q=80', alt: 'Outdoor portrait' },
-]
+// Shuffle array with a fixed seed so order is consistent per session
+function shuffle(arr) {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+// Distribute into N columns always picking the shortest one
+function toColumns(photos, n) {
+  const cols   = Array.from({ length: n }, () => [])
+  const totals = new Array(n).fill(0)
+  photos.forEach(p => {
+    const ratio = p.height && p.width ? p.height / p.width : 1
+    const col   = totals.indexOf(Math.min(...totals))
+    cols[col].push(p)
+    totals[col] += ratio
+  })
+  return cols
+}
 
 export default function Gallery() {
-  const [active, setActive] = useState(null)
+  const [photos,   setPhotos]   = useState([])
+  const [active,   setActive]   = useState(null)
+  const [activeIdx,setActiveIdx]= useState(0)
+  const [loading,  setLoading]  = useState(true)
+
+  useEffect(() => {
+    fetch('/api/gallery/public')
+      .then(r => r.json())
+      .then(d => {
+        if (d.status === 'success') {
+          const mixed = shuffle(d.photos)
+          // Interleave: ensure no two same-orientation photos sit next to each other
+          const portrait  = mixed.filter(p => p.height > p.width)
+          const landscape = mixed.filter(p => p.width >= p.height)
+          const interleaved = []
+          const max = Math.max(portrait.length, landscape.length)
+          for (let i = 0; i < max; i++) {
+            if (portrait[i])  interleaved.push(portrait[i])
+            if (landscape[i]) interleaved.push(landscape[i])
+          }
+          setPhotos(interleaved)
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [])
+
+  // 3 balanced columns, mixed orientations
+  const cols = useMemo(() => toColumns(photos, 3), [photos])
+
+  const open = (photo) => {
+    setActive(photo)
+    setActiveIdx(photos.findIndex(p => p.thumb === photo.thumb))
+  }
+
+  const navigate = useCallback((dir) => {
+    const next = (activeIdx + dir + photos.length) % photos.length
+    setActive(photos[next])
+    setActiveIdx(next)
+  }, [activeIdx, photos])
+
+  useEffect(() => {
+    if (!active) return
+    const h = (e) => {
+      if (e.key === 'Escape')     setActive(null)
+      if (e.key === 'ArrowRight') navigate(1)
+      if (e.key === 'ArrowLeft')  navigate(-1)
+    }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [active, navigate])
 
   return (
-    <section id="gallery" className="gallery">
-      <div className="section-header">
-        <p className="section-label">Our Work</p>
-        <h2>Gallery</h2>
+    <section id="gallery" className="gallery-section">
+      <div className="gallery-header">
+        <span className="label">Our Work</span>
+        <h2>A Glimpse of Forever</h2>
+        <p className="gallery-subtitle">
+          Every frame tells a story — moments frozen in time, emotions captured in light.
+        </p>
         <div className="divider" />
       </div>
 
-      <div className="gallery-grid">
-        {photos.map(photo => (
-          <div
-            key={photo.id}
-            className={`gallery-item ${photo.span || ''}`}
-            onClick={() => setActive(photo)}
-          >
-            <img src={photo.src} alt={photo.alt} loading="lazy" />
-            <div className="gallery-overlay">
-              <span>View</span>
+      {loading ? (
+        <div className="g-masonry">
+          {[
+            [1.5, 0.667, 1.5],
+            [0.667, 1.5, 0.667],
+            [1.5, 0.667, 1.5],
+          ].map((col, c) => (
+            <div key={c} className="g-col">
+              {col.map((r, i) => (
+                <div key={i} className="g-item skeleton">
+                  <div style={{ paddingBottom: `${r * 100}%` }} />
+                </div>
+              ))}
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : photos.length === 0 ? (
+        <div className="g-empty">No photos yet</div>
+      ) : (
+        <div className="g-masonry">
+          {cols.map((col, c) => (
+            <div key={c} className="g-col">
+              {col.map((photo, i) => {
+                const pb = photo.height && photo.width
+                  ? (photo.height / photo.width) * 100
+                  : 100
+                return (
+                  <div key={i} className="g-item" onClick={() => open(photo)}>
+                    <div className="g-ratio" style={{ paddingBottom: `${pb}%` }}>
+                      <img src={photo.thumb} alt={photo.name || ''} loading="lazy" />
+                      <div className="g-overlay">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
+                          <circle cx="11" cy="11" r="8"/>
+                          <path d="m21 21-4.35-4.35M11 8v6M8 11h6"/>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+      )}
 
       {active && (
         <div className="lightbox" onClick={() => setActive(null)}>
-          <button className="lightbox-close" onClick={() => setActive(null)}>✕</button>
-          <img src={active.src.replace('w=600', 'w=1200')} alt={active.alt} />
+          <button className="lb-close" onClick={() => setActive(null)}>✕</button>
+          <button className="lb-prev" onClick={e => { e.stopPropagation(); navigate(-1) }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div className="lb-wrap" onClick={e => e.stopPropagation()}>
+            <img src={active.full} alt={active.name || ''} />
+          </div>
+          <button className="lb-next" onClick={e => { e.stopPropagation(); navigate(1) }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <span className="lb-counter">{activeIdx + 1} / {photos.length}</span>
         </div>
       )}
     </section>

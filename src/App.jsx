@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import CustomCursor from './components/CustomCursor'
 import { useState, useEffect } from 'react'
 import { FaWhatsapp } from 'react-icons/fa'
@@ -12,6 +13,7 @@ import FAQ from './pages/FAQ'
 import AboutPage from './pages/AboutPage'
 import ContactPage from './pages/ContactPage'
 import CoupleDetail from './pages/CoupleDetail'
+import GalleryPage from './pages/GalleryPage'
 
 function ScrollToTop() {
   const [visible, setVisible] = useState(false)
@@ -52,22 +54,40 @@ function ScrollToTop() {
   )
 }
 
+function AnimatedRoutes() {
+  const location = useLocation()
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -18 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <Routes location={location}>
+          <Route path="/" element={<Home />} />
+          <Route path="/weddings" element={<Weddings />} />
+          <Route path="/couple-shoots" element={<CoupleShoot />} />
+          <Route path="/wedding-films" element={<WeddingFilms />} />
+          <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/faq" element={<FAQ />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/weddings/:id" element={<CoupleDetail />} />
+          <Route path="/couple-shoots/:id" element={<CoupleDetail />} />
+          <Route path="/wedding-films/:id" element={<CoupleDetail />} />
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/weddings" element={<Weddings />} />
-        <Route path="/couple-shoots" element={<CoupleShoot />} />
-        <Route path="/wedding-films" element={<WeddingFilms />} />
-        <Route path="/faq" element={<FAQ />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/weddings/:id" element={<CoupleDetail />} />
-        <Route path="/couple-shoots/:id" element={<CoupleDetail />} />
-        <Route path="/wedding-films/:id" element={<CoupleDetail />} />
-      </Routes>
+      <AnimatedRoutes />
       <Footer />
       <ScrollToTop />
       <CustomCursor />
