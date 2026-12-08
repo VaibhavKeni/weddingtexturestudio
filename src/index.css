@@ -23,7 +23,10 @@
 
 *, *::before, *::after {
   box-sizing: border-box;
-  cursor: none !important;
+}
+
+@media (pointer: fine) {
+  *, *::before, *::after, *:hover, *:active, *:focus { cursor: none !important; }
 }
 html { scroll-behavior: smooth; }
 
@@ -38,7 +41,7 @@ body {
 #root { width: 100%; min-height: 100vh; }
 h1, h2, h3 { margin: 0; }
 p { margin: 0; }
-button { font-family: inherit; cursor: pointer; }
+button { font-family: inherit; }
 img { display: block; max-width: 100%; }
 
 /* ── Shared utilities ── */
@@ -87,6 +90,7 @@ img { display: block; max-width: 100%; }
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  white-space: nowrap;
 }
 
 .btn-primary::after {
@@ -119,8 +123,10 @@ img { display: block; max-width: 100%; }
   transition: all 0.3s;
 }
 
-.btn-outline:hover {
-  background: rgba(255,255,255,0.12);
-  border-color: #fff;
-  transform: translateY(-3px);
+/* ── Mobile global ── */
+@media (max-width: 768px) {
+  .btn-primary, .btn-outline { padding: 12px 28px; font-size: 0.72rem; letter-spacing: 2px; }
+  .section-header { margin-bottom: 40px; }
+  .section-header h2 { font-size: clamp(1.8rem, 6vw, 2.4rem); }
+  .label { font-size: 0.65rem; letter-spacing: 4px; }
 }

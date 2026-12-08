@@ -36,6 +36,17 @@ export default function Home() {
   const heroRef         = useRef()
   const heroContentRef  = useRef()
   const overlayRef      = useRef()
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (!overlayRef.current) return
+      const progress = Math.min(window.scrollY / window.innerHeight, 1)
+      const opacity = 0.35 + progress * 0.35
+      overlayRef.current.style.background = `linear-gradient(160deg, rgba(10,8,4,${opacity}) 0%, rgba(30,20,8,${opacity * 0.5}) 50%, rgba(10,8,4,${opacity}) 100%)`
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   const ctaRef          = useRef()
   const ctaBgRef        = useRef()
   // Horizontal gallery refs

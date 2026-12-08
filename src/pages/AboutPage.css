@@ -214,6 +214,7 @@
   grid-template-columns: 1fr 1fr;
   min-height: 90vh;
   background: #0a0806;
+  overflow: hidden;
 }
 
 .manifesto-inner {
@@ -518,28 +519,29 @@
 }
 
 @media (max-width: 900px) {
-  .about-stats { grid-template-columns: repeat(2, 1fr); }
-  .about-stat-item:nth-child(2) { border-right: none; }
-  .about-stat-item:nth-child(3) { border-top: 1px solid rgba(184,137,42,0.12); }
-  .about-quote { height: 50vh; }
-  .quote-text p { font-size: clamp(1.4rem, 5vw, 2rem); }
-  .about-manifesto { grid-template-columns: 1fr; min-height: auto; }
-  .manifesto-inner { padding: 80px 24px; }
-  .manifesto-image { height: 400px; }
-  .about-pillars, .about-journey { padding: 80px 24px; }
-  .about-cta { padding: 100px 24px; }
-
+  .about-quote { height: 60vh; min-height: 360px; }
+  .quote-mark { font-size: 5rem; }
+  .quote-text { padding: 0 24px; }
+  .quote-text p { font-size: clamp(1.3rem, 5vw, 1.8rem); }
+  .about-manifesto { grid-template-columns: 1fr; min-height: auto; overflow: hidden; }
+  .manifesto-inner { padding: 60px 24px; }
+  .manifesto-image { height: 360px; }
+  .about-pillars, .about-journey { padding: 60px 24px; }
+  .about-cta { padding: 80px 24px; }
+  .about-cta-btns { flex-direction: column; align-items: center; }
   .journey-line { display: none; }
   .journey-item, .journey-item--left, .journey-item--right {
     flex-direction: column;
     text-align: left;
     padding: 0;
-    margin-bottom: 48px;
-    padding-left: 32px;
+    margin-bottom: 40px;
+    padding-left: 28px;
     border-left: 2px solid rgba(184,137,42,0.3);
   }
   .journey-dot { left: -8px; top: 8px; transform: none; }
   .journey-content { max-width: 100%; }
+  .pillars-header { margin-bottom: 40px; }
+  .journey-header { margin-bottom: 48px; }
 }
 
 @media (max-width: 480px) {

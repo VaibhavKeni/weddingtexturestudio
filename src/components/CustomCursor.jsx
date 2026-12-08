@@ -3,8 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 export default function CustomCursor() {
   const cursorRef = useRef(null)
   const [hovered, setHovered] = useState(false)
+  const [visible, setVisible] = useState(false)
 
   useEffect(() => {
+    if (window.matchMedia('(pointer: coarse)').matches) return
+    setVisible(true)
+
     const move = (e) => {
       if (cursorRef.current) {
         cursorRef.current.style.left = e.clientX + 'px'
@@ -27,6 +31,8 @@ export default function CustomCursor() {
     }
   }, [])
 
+  if (!visible) return null
+
   return (
     <div
       ref={cursorRef}
@@ -48,10 +54,8 @@ export default function CustomCursor() {
         <circle cx="16" cy="19" r="3.5" stroke="white" strokeWidth="1.2"/>
         <circle cx="16" cy="19" r="1.2" fill="white"/>
         <circle cx="13.8" cy="17" r="0.8" fill="white" opacity="0.5"/>
-        {/* Flash - top left */}
         <rect x="3" y="6" width="7" height="4" rx="1.5" stroke="white" strokeWidth="1.2" fill="none"/>
         <line x1="3" y1="10" x2="10" y2="10" stroke="white" strokeWidth="1"/>
-        {/* Shutter button - top right */}
         <rect x="23" y="13" width="4" height="2.5" rx="1" stroke="white" strokeWidth="1.2"/>
       </svg>
     </div>

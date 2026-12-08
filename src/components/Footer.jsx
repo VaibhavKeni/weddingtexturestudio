@@ -17,7 +17,10 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer-top">
         <div className="footer-brand">
-          <Link to="/" className="footer-logo">Wedding<span>Texture</span>Studio</Link>
+          <Link to="/" className="footer-logo-wrap">
+            <img src="/Logo/06. Texture Studios Logo -White PNG.png" alt="Wedding Texture Studio" className="footer-logo-img" />
+            <span className="footer-logo">Wedding<span>Texture</span>Studio</span>
+          </Link>
           <p>Capturing love stories across India with artistry and heart.</p>
         </div>
         <div className="footer-links">

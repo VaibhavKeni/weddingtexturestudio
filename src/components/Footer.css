@@ -12,6 +12,23 @@
   margin: 0 auto;
 }
 
+.footer-logo-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  margin-bottom: 16px;
+}
+
+.footer-logo-img {
+  height: 100px;
+  width: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.9;
+}
+
 .footer-logo {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.4rem;
@@ -19,12 +36,12 @@
   color: var(--off-white, #faf8f4);
   text-decoration: none;
   display: block;
-  margin-bottom: 16px;
   letter-spacing: 2px;
   transition: opacity 0.3s;
 }
 
-.footer-logo:hover { opacity: 0.8; }
+.footer-logo-wrap:hover .footer-logo { opacity: 0.8; }
+.footer-logo-wrap:hover .footer-logo-img { opacity: 0.7; }
 
 .footer-logo span {
   background: linear-gradient(135deg, #e8c97a, #b8892a);

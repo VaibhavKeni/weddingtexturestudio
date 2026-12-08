@@ -48,13 +48,13 @@ export default function Navbar() {
   const portfolioActive = portfolioPaths.includes(location.pathname)
 
   return (
-    <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+    <nav className={`navbar ${scrolled ? 'scrolled' : ''} ${menuOpen ? 'menu-open' : ''}`}>
       <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
         <img src="/Logo/06. Texture Studios Logo -White PNG.png" alt="Wedding Texture Studio" className="logo-img" />
         <span className="logo-text">Wedding Texture Studio</span>
       </div>
 
-      <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
+      <button className={`hamburger ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
         <span /><span /><span />
       </button>
 
@@ -69,10 +69,10 @@ export default function Navbar() {
           onMouseLeave={() => setDropOpen(false)}
         >
           <button
-            className={`dropdown-trigger ${portfolioActive ? 'active' : ''}`}
+            className={`dropdown-trigger ${portfolioActive ? 'active' : ''} ${dropOpen ? 'open-drop' : ''}`}
             onClick={() => setDropOpen(o => !o)}
           >
-            Portfolio
+            Portfolio <span className="arrow" />
           </button>
           <ul className={`dropdown ${dropOpen ? 'open' : ''}`}>
             {portfolioLinks.map(l => (
