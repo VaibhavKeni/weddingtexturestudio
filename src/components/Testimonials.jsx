@@ -1,9 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './Testimonials.css'
-
-gsap.registerPlugin(ScrollTrigger)
 
 const fallback = [
   { id: 1, text: 'Wedding Texture Studio captured every emotion of our special day beautifully. The photos are absolutely stunning and we will cherish them forever.', names: 'Priya & Rahul', location: 'Mumbai' },
@@ -13,74 +10,86 @@ const fallback = [
 ]
 
 export default function Testimonials() {
-  const [testimonials, setTestimonials] = useState([])
+  const [active, setActive]   = useState(0)
   const sectionRef = useRef()
+  const cardRefs   = useRef([])
+  const barRef     = useRef()
+  const activeRef  = useRef(0)
 
+  // set initial card states
   useEffect(() => {
-    fetch('/api/testimonials/public')
-      .then(r => r.json())
-      .then(data => { if (data.status === 'success') setTestimonials(data.data) })
-      .catch(() => {})
+    const cards = cardRefs.current.filter(Boolean)
+    gsap.set(cards, { opacity: 0, y: 60, scale: 0.96 })
+    if (cards[0]) gsap.set(cards[0], { opacity: 1, y: 0, scale: 1 })
+    if (barRef.current) gsap.set(barRef.current, { scaleX: 1 / fallback.length })
   }, [])
 
-  const displayed = (testimonials.length >= 4 ? testimonials : fallback).slice(0, 4)
+  const switchTo = (next) => {
+    const cards = cardRefs.current.filter(Boolean)
+    const prev  = activeRef.current
+    if (next === prev || !cards[prev] || !cards[next]) return
 
+    const goingForward = next > prev
+    gsap.to(cards[prev], { opacity: 0, y: goingForward ? -50 : 50, scale: 1.03, duration: 0.35, ease: 'power1.in' })
+    gsap.fromTo(cards[next],
+      { opacity: 0, y: goingForward ? 60 : -60, scale: 0.96 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'power2.out', delay: 0.2 }
+    )
+    if (barRef.current) gsap.to(barRef.current, { scaleX: (next + 1) / fallback.length, duration: 0.4 })
+    activeRef.current = next
+    setActive(next)
+  }
+
+  // drive card index from scroll position within section
   useEffect(() => {
-    let ctx
-    const raf = requestAnimationFrame(() => {
+    const onScroll = () => {
       const section = sectionRef.current
       if (!section) return
-      const cards = section.querySelectorAll('.testimonial-card')
-      const header = section.querySelector('.t-header')
-      if (!cards.length) return
-
-      ctx = gsap.context(() => {
-        gsap.set(header, { opacity: 0, y: 30 })
-        gsap.set(cards, { opacity: 0, y: 60, scale: 0.95 })
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: 'top top',
-            end: `+=${cards.length * 300 + 200}`,
-            pin: true,
-            pinSpacing: true,
-            scrub: 1,
-            anticipatePin: 1,
-          }
-        })
-
-        tl.to(header, { opacity: 1, y: 0, ease: 'none', duration: 0.4 })
-        cards.forEach(card => {
-          tl.to(card, { opacity: 1, y: 0, scale: 1, ease: 'none', duration: 0.5 }, '>')
-        })
-      })
-    })
-
-    return () => {
-      cancelAnimationFrame(raf)
-      ctx?.revert()
+      const { top, height } = section.getBoundingClientRect()
+      // progress 0→1 as section scrolls through viewport
+      const progress = Math.max(0, Math.min(1, -top / (height - window.innerHeight)))
+      const index = Math.min(
+        Math.floor(progress * fallback.length),
+        fallback.length - 1
+      )
+      if (index !== activeRef.current) switchTo(index)
     }
-  }, [displayed])
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
     <section className="testimonials" ref={sectionRef}>
-      <div className="t-header">
-        <p className="label">Kind Words</p>
-        <h2>What Couples Say</h2>
-        <div className="divider" />
-      </div>
-      <div className="t-track">
-        {displayed.map(t => (
-          <div key={t.id} className="testimonial-card">
-            <span className="quote">"</span>
-            <p>{t.text}</p>
-            <div className="testimonial-author">
-              <strong>{t.names}</strong>
-              <span>{t.location}</span>
+      <div className="t-sticky">
+        <div className="t-progress-track">
+          <div className="t-progress-bar" ref={barRef} />
+        </div>
+
+        <div className="t-header">
+          <p className="label">Kind Words</p>
+          <h2>What Couples Say</h2>
+          <div className="divider" />
+        </div>
+
+        <div className="t-stage">
+          {fallback.map((t, i) => (
+            <div key={t.id} className="t-card" ref={el => { cardRefs.current[i] = el }}>
+              <span className="quote">"</span>
+              <p className="t-text">{t.text}</p>
+              <div className="testimonial-author">
+                <strong>{t.names}</strong>
+                <span>{t.location}</span>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
+
+        <div className="t-dots">
+          {fallback.map((_, i) => (
+            <span key={i} className={`t-dot ${i === active ? 't-dot--active' : ''}`}
+              onClick={() => switchTo(i)} />
+          ))}
+        </div>
       </div>
     </section>
   )

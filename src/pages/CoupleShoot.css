@@ -1,7 +1,21 @@
 .locations {
   padding: 120px 60px;
-  background: var(--off-white, #faf8f4);
+  background: url('/CoupleShoot/Background.jpg') center/cover fixed no-repeat;
   text-align: center;
+  position: relative;
+}
+.locations::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(245,240,232,0.92);
+  pointer-events: none;
+  z-index: 0;
+}
+.locations .section-header,
+.locations .locations-grid {
+  position: relative;
+  z-index: 1;
 }
 
 .locations-grid {
@@ -40,9 +54,32 @@
 
 .couple-gallery {
   padding: 120px 60px;
-  background: var(--cream, #f5f0e8);
+  background: url('/CoupleShoot/Background.jpg') center/cover fixed no-repeat;
   text-align: center;
+  position: relative;
 }
+.couple-gallery::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(10,8,4,0.70);
+  pointer-events: none;
+  z-index: 0;
+}
+.couple-gallery .section-header {
+  position: relative;
+  z-index: 2;
+}
+.couple-gallery .couple-folders,
+.couple-gallery .couple-folders-loading,
+.couple-gallery .couple-folders-empty {
+  position: relative;
+  z-index: 2;
+}
+.couple-gallery .section-header h2,
+.couple-gallery .section-header h2 * { color: #f5e9c8 !important; -webkit-text-fill-color: #f5e9c8 !important; }
+.couple-gallery .section-header .label { color: #e8c97a !important; }
+.couple-gallery .divider { background: #c9a84c !important; }
 
 .couple-grid {
   display: grid;
@@ -65,8 +102,22 @@
 
 .couple-pricing {
   padding: 120px 60px;
-  background: var(--off-white, #faf8f4);
+  background: url('/CoupleShoot/Background.jpg') center/cover fixed no-repeat;
   text-align: center;
+  position: relative;
+}
+.couple-pricing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(250,248,244,0.92);
+  pointer-events: none;
+  z-index: 0;
+}
+.couple-pricing .section-header,
+.couple-pricing .pricing-cards {
+  position: relative;
+  z-index: 1;
 }
 
 .pricing-cards {

@@ -1,8 +1,21 @@
 .weddings-gallery {
   padding: 120px 60px;
-  background: var(--cream, #f5f0e8);
+  background: url('/Wedding/Background.jpeg') center/cover fixed no-repeat;
   text-align: center;
+  position: relative;
 }
+.weddings-gallery::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(10,8,4,0.72);
+  pointer-events: none;
+  z-index: 0;
+}
+.weddings-gallery .section-header { position: relative; z-index: 1; }
+.weddings-gallery .section-header h2 { color: #fff; }
+.weddings-gallery .section-header .label { color: #c9a84c; }
+.weddings-gallery .divider { background: #c9a84c; }
 
 .masonry-grid {
   display: grid;
@@ -29,8 +42,22 @@
 /* ── Packages ── */
 .packages {
   padding: 120px 60px;
-  background: var(--off-white, #faf8f4);
+  background: url('/Wedding/Background.jpeg') center/cover fixed no-repeat;
   text-align: center;
+  position: relative;
+}
+.packages::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(250,248,244,0.92);
+  pointer-events: none;
+  z-index: 0;
+}
+.packages .section-header,
+.packages .packages-grid {
+  position: relative;
+  z-index: 1;
 }
 
 .packages-grid {

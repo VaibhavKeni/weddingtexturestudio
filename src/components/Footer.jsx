@@ -34,7 +34,7 @@ export default function Footer() {
           <strong>Follow Us</strong>
           <div className="social-links">
             <a href="https://www.instagram.com/wedding_texture.studios" aria-label="Instagram"><FaInstagram /> Instagram</a>
-            <a href="#" aria-label="Facebook"><FaFacebook /> Facebook</a>
+            <a href="https://www.facebook.com/share/1A8Z5niEpw/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FaFacebook /> Facebook</a>
             <a href="#" aria-label="YouTube"><FaYoutube /> YouTube</a>
           </div>
           <div className="footer-contact">

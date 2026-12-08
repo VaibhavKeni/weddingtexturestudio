@@ -9,9 +9,9 @@ import './Home.css'
 gsap.registerPlugin(ScrollTrigger)
 
 const services = [
-  { title: 'Weddings',      img: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&q=80', path: '/weddings' },
-  { title: 'Couple Shoots', img: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=600&q=80', path: '/couple-shoots' },
-  { title: 'Wedding Films', img: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600&q=80', path: '/wedding-films' },
+  { title: 'Weddings',      img: '/Our Specialiteis/Weddings.jpg',      path: '/weddings' },
+  { title: 'Couple Shoots', img: '/Our Specialiteis/Couple Shoot.jpg',  path: '/couple-shoots' },
+  { title: 'Wedding Films', img: '/Our Specialiteis/Wedding Films.jpg', path: '/wedding-films' },
 ]
 
 const fadeUp = {
@@ -76,6 +76,9 @@ export default function Home() {
           end: '+=600',
           pin: true,
           scrub: 1,
+          anticipatePin: 1,
+          preventOverlaps: true,
+          fastScrollEnd: true,
         }
       })
 
@@ -108,6 +111,9 @@ export default function Home() {
           end: `+=${rows.length * 400}`,
           pin: true,
           scrub: 1.5,
+          anticipatePin: 1,
+          preventOverlaps: true,
+          fastScrollEnd: true,
         }
       })
 
@@ -140,6 +146,9 @@ export default function Home() {
             end: () => `+=${track.scrollWidth - window.innerWidth}`,
             pin: true,
             scrub: 1,
+            anticipatePin: 1,
+            preventOverlaps: true,
+            fastScrollEnd: true,
             invalidateOnRefresh: true,
           }
         })
@@ -298,8 +307,6 @@ export default function Home() {
 
       {/* ── TESTIMONIALS ── */}
       <Testimonials />
-
-      {/* ── CTA ── */}
       <section className="cta-banner" ref={ctaRef}>
         <div className="cta-bg" ref={ctaBgRef} />
         <div className="cta-overlay" />

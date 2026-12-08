@@ -91,7 +91,7 @@ export default function ContactPage() {
 
           <div className="social-row">
             <a href="https://www.instagram.com/wedding_texture.studios" className="social-btn"><FaInstagram /> Instagram</a>
-            <a href="#" className="social-btn"><FaFacebook /> Facebook</a>
+            <a href="https://www.facebook.com/share/1A8Z5niEpw/" target="_blank" rel="noopener noreferrer" className="social-btn"><FaFacebook /> Facebook</a>
             <a href="#" className="social-btn"><FaYoutube /> YouTube</a>
           </div>
         </div>

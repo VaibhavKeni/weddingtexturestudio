@@ -25,7 +25,7 @@ export default function Weddings() {
 
   return (
     <main>
-      <section className="page-hero" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1519741497674-611481863552?w=1600&q=80')" }}>
+      <section className="page-hero" style={{ backgroundImage: "url('/Wedding/Wedding Header.jpg')" }}>
         <div className="page-hero-overlay" />
         <div className="page-hero-content">
           <p className="label">Our Craft</p>
@@ -44,7 +44,7 @@ export default function Weddings() {
           <p>From the quiet morning preparations to the last dance of the night, we're there for every chapter of your story.</p>
         </div>
         <div className="intro-image">
-          <img src="https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=700&q=80" alt="Wedding photography" fetchpriority="high" />
+          <img src="/Wedding/intro-image.jpg" alt="Wedding photography" fetchpriority="high" />
         </div>
       </section>
 

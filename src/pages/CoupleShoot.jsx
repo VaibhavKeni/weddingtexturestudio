@@ -28,7 +28,7 @@ export default function CoupleShoot() {
 
   return (
     <main>
-      <section className="page-hero" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=1600&q=80')" }}>
+      <section className="page-hero" style={{ backgroundImage: "url('/CoupleShoot/Header.jpg')" }}>
         <div className="page-hero-overlay" />
         <div className="page-hero-content">
           <p className="label">Pre-Wedding & Couple</p>
@@ -47,8 +47,18 @@ export default function CoupleShoot() {
           <button className="btn-primary" style={{ marginTop: '28px' }} onClick={() => navigate('/contact')}>Book Your Shoot</button>
         </div>
         <div className="intro-image">
-          <img src="https://images.unsplash.com/photo-1529636798458-92182e662485?w=700&q=80" alt="Couple shoot" />
+          <img src="/CoupleShoot/Intro.jpg" alt="Couple shoot" />
         </div>
+      </section>
+
+      {/* Couple Folders */}
+      <section className="couple-gallery">
+        <div className="section-header">
+          <p className="label">Portfolio</p>
+          <h2>Couple Gallery</h2>
+          <div className="divider" />
+        </div>
+        <CoupleFolder couples={couples} basePath="/couple-shoots" loading={loading} />
       </section>
 
       {/* Locations */}
@@ -67,16 +77,6 @@ export default function CoupleShoot() {
             </div>
           ))}
         </div>
-      </section>
-
-      {/* Couple Folders */}
-      <section className="couple-gallery">
-        <div className="section-header">
-          <p className="label">Portfolio</p>
-          <h2>Couple Gallery</h2>
-          <div className="divider" />
-        </div>
-        <CoupleFolder couples={couples} basePath="/couple-shoots" loading={loading} />
       </section>
 
       {/* Pricing */}

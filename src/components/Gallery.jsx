@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import './Gallery.css'
 
 // Shuffle array with a fixed seed so order is consistent per session
@@ -55,6 +55,19 @@ export default function Gallery() {
   // 3 balanced columns, mixed orientations
   const cols = useMemo(() => toColumns(photos, 3), [photos])
 
+  const observer = useRef(null)
+  useEffect(() => {
+    observer.current = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('g-item--visible')
+          observer.current.unobserve(e.target)
+        }
+      })
+    }, { threshold: 0.1 })
+    return () => observer.current?.disconnect()
+  }, [])
+
   const open = (photo) => {
     setActive(photo)
     setActiveIdx(photos.findIndex(p => p.thumb === photo.thumb))
@@ -79,6 +92,7 @@ export default function Gallery() {
 
   return (
     <section id="gallery" className="gallery-section">
+      <div className="g-orb" />
       <div className="gallery-header">
         <span className="label">Our Work</span>
         <h2>A Glimpse of Forever</h2>
@@ -115,7 +129,8 @@ export default function Gallery() {
                   ? (photo.height / photo.width) * 100
                   : 100
                 return (
-                  <div key={i} className="g-item" onClick={() => open(photo)}>
+                  <div key={i} className="g-item g-item--hidden" onClick={() => open(photo)}
+                    ref={el => { if (el) observer.current?.observe(el) }}>
                     <div className="g-ratio" style={{ paddingBottom: `${pb}%` }}>
                       <img src={photo.thumb} alt={photo.name || ''} loading="lazy" />
                       <div className="g-overlay">
