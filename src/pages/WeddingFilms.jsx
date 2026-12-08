@@ -53,7 +53,7 @@ export default function WeddingFilms() {
 
   return (
     <main>
-      <section className="page-hero" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=1600&q=80')" }}>
+      <section className="page-hero" style={{ backgroundImage: "url('/WeddingFilm/header.jpg')" }}>
         <div className="page-hero-overlay" />
         <div className="page-hero-content">
           <p className="label">Cinematic Storytelling</p>
@@ -76,8 +76,18 @@ export default function WeddingFilms() {
         </div>
       </section>
 
+      {/* Couple Folders */}
+      <section className="films-showcase" style={{ backgroundImage: "url('/WeddingFilm/background.jpg')" }}>
+        <div className="section-header">
+          <p className="label">Portfolio</p>
+          <h2>Featured Films</h2>
+          <div className="divider" />
+        </div>
+        <CoupleFolder couples={couples} basePath="/wedding-films" showDuration loading={loading} />
+      </section>
+
       {/* Features */}
-      <section className="film-features">
+      <section className="film-features" style={{ backgroundImage: "url('/WeddingFilm/background.jpg')" }}>
         <div className="section-header">
           <p className="label">Our Approach</p>
           <h2>What Sets Us Apart</h2>
@@ -92,16 +102,6 @@ export default function WeddingFilms() {
             </div>
           ))}
         </div>
-      </section>
-
-      {/* Couple Folders */}
-      <section className="films-showcase">
-        <div className="section-header">
-          <p className="label">Portfolio</p>
-          <h2>Featured Films</h2>
-          <div className="divider" />
-        </div>
-        <CoupleFolder couples={couples} basePath="/wedding-films" showDuration loading={loading} />
       </section>
 
       {/* Packages */}

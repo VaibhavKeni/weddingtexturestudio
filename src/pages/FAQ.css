@@ -1,9 +1,20 @@
 .faq-section {
   padding: 120px 60px;
-  background: var(--off-white, #faf8f4);
-  max-width: 920px;
-  margin: 0 auto;
+  background: url('/FAQ/Background.avif') center/cover fixed no-repeat;
+  max-width: 100%;
+  position: relative;
 }
+
+.faq-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(250,248,244,0.94);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.faq-container, .faq-cta { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; }
 
 .faq-container { display: flex; flex-direction: column; gap: 60px; }
 

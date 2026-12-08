@@ -50,7 +50,7 @@ export default function FAQ() {
 
   return (
     <main>
-      <section className="page-hero" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1600&q=80')" }}>
+      <section className="page-hero" style={{ backgroundImage: "url('/FAQ/Background.avif')" }}>
         <div className="page-hero-overlay" />
         <div className="page-hero-content">
           <p className="label">Got Questions?</p>

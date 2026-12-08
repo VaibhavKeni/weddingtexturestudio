@@ -1,119 +1,273 @@
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './PageHero.css'
 import './AboutPage.css'
 
-const team = [
-  {
-    name: 'Vaibhav Sharma',
-    role: 'Lead Photographer & Founder',
-    img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80',
-    bio: 'With 8+ years of experience, Vaibhav brings a cinematic eye and a calm presence to every wedding he shoots.',
-  },
-  {
-    name: 'Priya Mehta',
-    role: 'Co-Photographer & Creative Director',
-    img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80',
-    bio: 'Priya specialises in candid moments and emotional storytelling, with a background in fine art photography.',
-  },
-  {
-    name: 'Arjun Nair',
-    role: 'Videographer & Film Editor',
-    img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80',
-    bio: 'Arjun crafts cinematic wedding films that feel like short movies, with a deep passion for visual storytelling.',
-  },
+gsap.registerPlugin(ScrollTrigger)
+
+const pillars = [
+  { num: '01', title: 'Authenticity', desc: "We never stage what isn't real. Every frame we capture is a genuine moment — a stolen glance, a quiet tear, a burst of laughter that no one planned." },
+  { num: '02', title: 'Artistry', desc: 'Photography is our language. We compose with light, shadow, and emotion to create images that feel less like photographs and more like paintings.' },
+  { num: '03', title: 'Presence', desc: "On your wedding day, we become invisible. Our goal is to be so unobtrusive that you forget we're there — until you see the photos." },
+  { num: '04', title: 'Legacy', desc: "We're not just making photos. We're building an archive of your love story that your children and grandchildren will treasure." },
 ]
 
-const values = [
-  { icon: '❤️', title: 'Authenticity', desc: 'We capture real moments, not posed performances.' },
-  { icon: '🎨', title: 'Artistry', desc: 'Every frame is composed with intention and beauty.' },
-  { icon: '🤝', title: 'Trust', desc: 'We become part of your day, not just observers.' },
-  { icon: '⭐', title: 'Excellence', desc: 'We never compromise on quality, ever.' },
+const journey = [
+  { year: '2016', title: 'The Beginning', desc: 'Founded in Mumbai with a single camera and an obsession with honest storytelling.' },
+  { year: '2018', title: 'Going Cinematic', desc: "Expanded into wedding films, bringing a director's eye to every love story we told." },
+  { year: '2020', title: 'Destination Weddings', desc: 'Began travelling across India — Rajasthan, Goa, Kerala — capturing weddings in their most breathtaking settings.' },
+  { year: '2023', title: 'Today', desc: 'A team of passionate storytellers, hundreds of weddings documented, and a commitment that never wavers.' },
 ]
 
-const stats = [
-  { value: '500+', label: 'Weddings Covered' },
-  { value: '8+', label: 'Years Experience' },
-  { value: '12', label: 'Awards Won' },
-  { value: '100%', label: 'Happy Clients' },
+const gear = [
+  { name: 'Sony A7 IV',      type: 'Primary Camera' },
+  { name: 'Canon R5',        type: 'Backup & Film' },
+  { name: 'DJI Mavic 3',     type: 'Aerial Drone' },
+  { name: 'Sigma Art 35mm',  type: 'Portrait Lens' },
+  { name: 'Sony 85mm f/1.4', type: 'Bokeh & Emotion' },
+  { name: 'Godox AD600',     type: 'Off-Camera Flash' },
 ]
 
 export default function AboutPage() {
-  const navigate = useNavigate()
+  const navigate     = useNavigate()
+  const heroRef      = useRef()
+  const manifestoRef = useRef()
+  const pillarsRef   = useRef()
+  const journeyRef   = useRef()
+  const quoteRef     = useRef()
+  const gearRef      = useRef()
+  const ctaRef       = useRef()
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+
+      // Hero content fade up on load
+      gsap.fromTo('.page-hero-content > *',
+        { opacity: 0, y: 50 },
+        { opacity: 1, y: 0, duration: 1, stagger: 0.2, ease: 'power3.out', delay: 0.3 }
+      )
+
+      // Manifesto image slide in from right
+      gsap.fromTo('.manifesto-image',
+        { opacity: 0, x: 80 },
+        { opacity: 1, x: 0, duration: 1.1, ease: 'power3.out',
+          scrollTrigger: { trigger: manifestoRef.current, start: 'top 65%' } }
+      )
+
+      // Manifesto lines reveal
+      const lines = manifestoRef.current?.querySelectorAll('.manifesto-line')
+      if (lines?.length) {
+        gsap.fromTo(lines,
+          { opacity: 0, y: 40 },
+          { opacity: 1, y: 0, duration: 0.9, stagger: 0.2, ease: 'power3.out',
+            scrollTrigger: { trigger: manifestoRef.current, start: 'top 70%' } }
+        )
+      }
+
+      // Pillars header fade up
+      gsap.fromTo('.pillars-header',
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out',
+          scrollTrigger: { trigger: pillarsRef.current, start: 'top 75%' } }
+      )
+
+      // Pillars stagger in
+      const cards = pillarsRef.current?.querySelectorAll('.pillar-card')
+      if (cards?.length) {
+        gsap.fromTo(cards,
+          { opacity: 0, y: 60 },
+          { opacity: 1, y: 0, duration: 0.7, stagger: 0.15, ease: 'power2.out',
+            scrollTrigger: { trigger: pillarsRef.current, start: 'top 70%' } }
+        )
+      }
+
+      // Journey header
+      gsap.fromTo('.journey-header',
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out',
+          scrollTrigger: { trigger: journeyRef.current, start: 'top 75%' } }
+      )
+
+      // Journey items slide in alternating
+      const items = journeyRef.current?.querySelectorAll('.journey-item')
+      if (items?.length) {
+        items.forEach((item, i) => {
+          gsap.fromTo(item,
+            { opacity: 0, x: i % 2 === 0 ? -60 : 60 },
+            { opacity: 1, x: 0, duration: 0.8, ease: 'power2.out',
+              scrollTrigger: { trigger: item, start: 'top 80%' } }
+          )
+        })
+      }
+
+
+      // Quote text reveal
+      gsap.fromTo('.quote-text',
+        { opacity: 0, y: 50 },
+        { opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+          scrollTrigger: { trigger: quoteRef.current, start: 'top 60%' } }
+      )
+
+      // Quote parallax
+      if (quoteRef.current) {
+        gsap.fromTo(quoteRef.current.querySelector('.quote-inner'),
+          { y: '-8%' },
+          { y: '8%', ease: 'none',
+            scrollTrigger: { trigger: quoteRef.current, start: 'top bottom', end: 'bottom top', scrub: true } }
+        )
+      }
+
+      // Gear left slide in
+      gsap.fromTo('.gear-left',
+        { opacity: 0, x: -60 },
+        { opacity: 1, x: 0, duration: 0.9, ease: 'power2.out',
+          scrollTrigger: { trigger: gearRef.current, start: 'top 70%' } }
+      )
+
+      // Gear items stagger
+      const gearItems = gearRef.current?.querySelectorAll('.gear-item')
+      if (gearItems?.length) {
+        gsap.fromTo(gearItems,
+          { opacity: 0, x: -30 },
+          { opacity: 1, x: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out',
+            scrollTrigger: { trigger: gearRef.current, start: 'top 75%' } }
+        )
+      }
+      // CTA content fade up
+      gsap.fromTo('.about-cta-content',
+        { opacity: 0, y: 60 },
+        { opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+          scrollTrigger: { trigger: '.about-cta', start: 'top 70%' } }
+      )
+    })
+    return () => ctx.revert()
+  }, [])
 
   return (
     <main>
-      <section className="page-hero" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=1600&q=80')" }}>
+      {/* ── HERO ── */}
+      <section className="page-hero" style={{ backgroundImage: "url('/About us/header.jpg')" }}>
         <div className="page-hero-overlay" />
         <div className="page-hero-content">
-          <p className="label">Who We Are</p>
+          <p className="label">Our Story</p>
           <h1>About Us</h1>
           <p>The people behind the lens</p>
         </div>
       </section>
 
-      {/* Story */}
-      <section className="page-intro">
-        <div className="intro-text">
-          <p className="label">Our Story</p>
-          <h2>Born From a Love of Storytelling</h2>
-          <div className="divider" style={{ margin: '20px 0' }} />
-          <p>Wedding Texture Studio was founded with one belief: every love story deserves to be told beautifully. Based in Mumbai, we've had the privilege of documenting over 500 weddings across India and beyond.</p>
-          <p>We're not just photographers — we're storytellers, artists, and on your wedding day, we become part of your family.</p>
-          <button className="btn-primary" style={{ marginTop: '28px' }} onClick={() => navigate('/contact')}>Work With Us</button>
-        </div>
-        <div className="intro-image">
-          <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=700&q=80" alt="Our story" />
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="about-stats">
-        {stats.map(s => (
-          <div key={s.label} className="stat-item">
-            <span className="stat-val">{s.value}</span>
-            <span className="stat-lbl">{s.label}</span>
+      {/* ── MANIFESTO ── */}
+      <section className="about-manifesto" ref={manifestoRef}>
+        <div className="manifesto-inner">
+          <p className="label">Who We Are</p>
+          <h2 className="manifesto-line">We are Wedding Texture Studio.</h2>
+          <h2 className="manifesto-line">A team of storytellers based in India,</h2>
+          <h2 className="manifesto-line">obsessed with <em>light, emotion &amp; truth.</em></h2>
+          <p className="manifesto-body manifesto-line">
+            We believe your wedding day is one of the most layered, emotional, and beautiful days of your life.
+            Our job is not to document it — it's to <strong>feel it with you</strong>, and translate that feeling
+            into images and films that will move you for the rest of your lives.
+          </p>
+          <div className="manifesto-line">
+            <button className="btn-primary" onClick={() => navigate('/contact')}>Start a Conversation</button>
           </div>
-        ))}
+        </div>
+        <div className="manifesto-image">
+          <img src="/About us/intro.avif" alt="Behind the lens" />
+          <div className="manifesto-img-tag">
+            <span>Est. 2016</span>
+            <span>Mumbai, India</span>
+          </div>
+        </div>
       </section>
 
-      {/* Values */}
-      <section className="values-section">
-        <div className="section-header">
-          <p className="label">What Drives Us</p>
-          <h2>Our Values</h2>
+      {/* ── PHILOSOPHY PILLARS ── */}
+      <section className="about-pillars" ref={pillarsRef}>
+        <div className="pillars-header">
+          <p className="label">What We Stand For</p>
+          <h2>Our Philosophy</h2>
           <div className="divider" />
         </div>
-        <div className="values-grid">
-          {values.map(v => (
-            <div key={v.title} className="value-card">
-              <span className="val-icon">{v.icon}</span>
-              <h3>{v.title}</h3>
-              <p>{v.desc}</p>
+        <div className="pillars-grid">
+          {pillars.map(p => (
+            <div key={p.num} className="pillar-card">
+              <span className="pillar-num">{p.num}</span>
+              <h3>{p.title}</h3>
+              <p>{p.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Team */}
-      <section className="team-section">
-        <div className="section-header">
-          <p className="label">The Crew</p>
-          <h2>Meet the Team</h2>
+      {/* ── JOURNEY TIMELINE ── */}
+      <section className="about-journey" ref={journeyRef}>
+        <div className="journey-header">
+          <p className="label">How We Got Here</p>
+          <h2>Our Journey</h2>
           <div className="divider" />
         </div>
-        <div className="team-grid">
-          {team.map(member => (
-            <div key={member.name} className="team-card">
-              <div className="team-img">
-                <img src={member.img} alt={member.name} />
-              </div>
-              <div className="team-info">
-                <h3>{member.name}</h3>
-                <span>{member.role}</span>
-                <p>{member.bio}</p>
+        <div className="journey-track">
+          <div className="journey-line" />
+          {journey.map((j, i) => (
+            <div key={j.year} className={`journey-item ${i % 2 === 0 ? 'journey-item--left' : 'journey-item--right'}`}>
+              <div className="journey-dot" />
+              <div className="journey-content">
+                <span className="journey-year">{j.year}</span>
+                <h3>{j.title}</h3>
+                <p>{j.desc}</p>
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+
+      {/* ── CINEMATIC QUOTE ── */}
+      <section className="about-quote" ref={quoteRef}>
+        <div className="quote-inner" style={{ backgroundImage: "url('/About us/background.jpg')" }}>
+          <div className="quote-overlay" />
+        </div>
+        <div className="quote-text">
+          <span className="quote-mark">"</span>
+          <p>We don't just take photographs.<br />We <em>preserve the feeling</em> of a moment<br />that will never come again.</p>
+          <span className="quote-author">— Wedding Texture Studio</span>
+        </div>
+      </section>
+
+      {/* ── GEAR ── */}
+      <section className="about-gear" ref={gearRef} style={{ backgroundImage: "url('/About us/our equipment.jpg')" }}>
+        <div className="gear-left">
+          <p className="label">What We Shoot With</p>
+          <h2>Our Equipment</h2>
+          <div className="divider" style={{ margin: '20px 0 32px' }} />
+          <p className="gear-desc">We invest in the best tools so you get the best results. Every piece of gear is chosen for one reason — to serve your story.</p>
+        </div>
+        <div className="gear-right">
+          {gear.map(g => (
+            <div key={g.name} className="gear-item">
+              <div className="gear-dot" />
+              <div>
+                <strong>{g.name}</strong>
+                <span>{g.type}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section className="about-cta">
+        <div className="about-cta-bg" style={{ backgroundImage: "url('/Wedding/Background.jpeg')" }} />
+        <div className="about-cta-overlay" />
+        <div className="about-cta-content">
+          <p className="label">Let's Create Together</p>
+          <h2>Your Story Deserves to be Told Beautifully</h2>
+          <p>We'd love to hear about your day and how we can be part of it.</p>
+          <div className="about-cta-btns">
+            <button className="btn-primary" onClick={() => navigate('/contact')}>Book a Consultation</button>
+            <button className="btn-outline" onClick={() => navigate('/gallery')}>View Our Work</button>
+          </div>
         </div>
       </section>
     </main>

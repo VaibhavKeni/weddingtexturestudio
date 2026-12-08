@@ -1,8 +1,46 @@
 .film-features {
   padding: 120px 60px;
-  background: var(--off-white, #faf8f4);
+  background: url('/WeddingFilm/background.jpg') center/cover fixed no-repeat;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
   text-align: center;
+  position: relative;
 }
+
+.film-features::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(245,240,232,0.92);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.film-features .section-header h2,
+.film-features .label { color: var(--text, #3a2e1e); }
+
+.film-features .divider { background: rgba(184,137,42,0.5); }
+
+.feature-card {
+  background: var(--white, #fff);
+  border: 1px solid rgba(184,137,42,0.2);
+  padding: 40px 28px;
+  position: relative;
+  z-index: 1;
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+.feature-card h3 { color: var(--text, #3a2e1e); }
+.feature-card p { color: var(--text-muted, #7a6a52); font-size: 0.88rem; line-height: 1.8; margin: 0; font-weight: 300; }
+
+.feature-card:hover {
+  border-color: var(--gold, #b8892a);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 50px rgba(184,137,42,0.3);
+}
+
+.feat-icon { font-size: 2.2rem; display: block; margin-bottom: 18px; }
 
 .features-grid {
   display: grid;
@@ -10,39 +48,40 @@
   gap: 20px;
   max-width: 1200px;
   margin: 0 auto;
+  position: relative;
+  z-index: 1;
 }
 
-.feature-card {
-  background: var(--white, #fff);
-  border: 1px solid var(--border, rgba(184,137,42,0.2));
-  padding: 40px 28px;
-  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
-}
-
-.feature-card:hover {
-  border-color: var(--gold, #b8892a);
-  transform: translateY(-6px);
-  box-shadow: 0 20px 50px rgba(184,137,42,0.12);
-}
-
-.feat-icon { font-size: 2.2rem; display: block; margin-bottom: 18px; }
-
-.feature-card h3 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.25rem;
-  font-weight: 300;
-  color: var(--text, #3a2e1e);
-  margin: 0 0 12px;
-  letter-spacing: 1px;
-}
-
-.feature-card p { color: var(--text-muted, #7a6a52); font-size: 0.88rem; line-height: 1.8; margin: 0; font-weight: 300; }
+.film-features .section-header { position: relative; z-index: 1; }
 
 .films-showcase {
   padding: 120px 60px;
-  background: var(--cream, #f5f0e8);
+  background: url('/WeddingFilm/background.jpg') center/cover fixed no-repeat;
   text-align: center;
+  position: relative;
 }
+.films-showcase::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(10,8,4,0.70);
+  pointer-events: none;
+  z-index: 0;
+}
+.films-showcase .section-header {
+  position: relative;
+  z-index: 2;
+}
+.films-showcase .couple-folders,
+.films-showcase .couple-folders-loading,
+.films-showcase .couple-folders-empty {
+  position: relative;
+  z-index: 2;
+}
+.films-showcase .section-header h2,
+.films-showcase .section-header h2 * { color: #f5e9c8 !important; -webkit-text-fill-color: #f5e9c8 !important; }
+.films-showcase .section-header .label { color: #e8c97a !important; }
+.films-showcase .divider { background: #c9a84c !important; }
 
 .films-grid {
   display: grid;
@@ -130,8 +169,22 @@
 
 .film-packages {
   padding: 120px 60px;
-  background: var(--off-white, #faf8f4);
+  background: url('/WeddingFilm/background.jpg') center/cover fixed no-repeat;
   text-align: center;
+  position: relative;
+}
+.film-packages::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(250,248,244,0.92);
+  pointer-events: none;
+  z-index: 0;
+}
+.film-packages .section-header,
+.film-packages .film-pkg-grid {
+  position: relative;
+  z-index: 1;
 }
 
 .film-pkg-grid {
