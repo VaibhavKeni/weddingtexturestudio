@@ -23,10 +23,12 @@ export default function ContactPage() {
   const handleSubmit = async e => {
     e.preventDefault()
     try {
+      const { token } = await fetch('/api/csrf-token').then(r => r.json())
       const res = await fetch('/api/enquiries', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': token },
         body: JSON.stringify(form),
+        credentials: 'include',
       })
       const data = await res.json()
       if (data.status === 'success') {
@@ -34,7 +36,6 @@ export default function ContactPage() {
         setForm({ name: '', email: '', phone: '', date: '', service: '', message: '' })
       }
     } catch {
-      // fallback — still show success on network error in dev
       setSent(true)
       setForm({ name: '', email: '', phone: '', date: '', service: '', message: '' })
     }

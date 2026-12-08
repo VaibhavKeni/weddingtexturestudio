@@ -4,16 +4,11 @@ import CoupleFolder from '../components/CoupleFolder'
 import './PageHero.css'
 import './Weddings.css'
 
-const packages = [
-  { name: 'Silver', price: '₹35,000', features: ['8 Hours Coverage', '1 Photographer', '500+ Edited Photos', 'Online Gallery', 'USB Delivery'] },
-  { name: 'Gold', price: '₹65,000', features: ['Full Day Coverage', '2 Photographers', '1000+ Edited Photos', 'Premium Album', 'Online Gallery', 'USB Delivery'], popular: true },
-  { name: 'Platinum', price: '₹1,10,000', features: ['2-Day Coverage', '2 Photographers + 1 Videographer', 'Unlimited Edited Photos', 'Luxury Album', 'Highlight Film', 'Online Gallery', 'USB Delivery'] },
-]
-
 export default function Weddings() {
   const navigate = useNavigate()
   const [couples, setCouples] = useState([])
   const [loadingCouples, setLoadingCouples] = useState(true)
+  const [packages, setPackages] = useState([])
 
   useEffect(() => {
     fetch('/api/weddings/public')
@@ -21,6 +16,10 @@ export default function Weddings() {
       .then(data => { if (data.status === 'success') setCouples(data.data) })
       .catch(console.error)
       .finally(() => setLoadingCouples(false))
+    fetch('/api/packages/public?shoot_type=weddings')
+      .then(r => r.json())
+      .then(data => { if (data.status === 'success') setPackages(data.data) })
+      .catch(console.error)
   }, [])
 
   return (
@@ -66,13 +65,13 @@ export default function Weddings() {
           <div className="divider" />
         </div>
         <div className="packages-grid">
-          {packages.map(pkg => (
-            <div key={pkg.name} className={`package-card ${pkg.popular ? 'popular' : ''}`}>
+          {packages.map((pkg, i) => (
+            <div key={i} className={`package-card ${pkg.popular ? 'popular' : ''}`}>
               {pkg.popular && <span className="popular-badge">Most Popular</span>}
-              <h3>{pkg.name}</h3>
-              <p className="pkg-price">{pkg.price}</p>
+              <h3>{pkg.package_type}</h3>
+              <p className="pkg-price">₹{Number(pkg.price).toLocaleString('en-IN')}</p>
               <ul>
-                {pkg.features.map(f => <li key={f}><span>✓</span>{f}</li>)}
+                {pkg.package_includes.split(';').map(f => f.trim()).filter(Boolean).map(f => <li key={f}><span>✓</span>{f}</li>)}
               </ul>
               <button className="btn-primary" onClick={() => navigate('/contact')}>Book Now</button>
             </div>

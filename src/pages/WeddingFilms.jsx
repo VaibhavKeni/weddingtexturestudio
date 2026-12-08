@@ -42,6 +42,7 @@ export default function WeddingFilms() {
   const navigate = useNavigate()
   const [couples, setCouples] = useState([])
   const [loading, setLoading] = useState(true)
+  const [packages, setPackages] = useState([])
 
   useEffect(() => {
     fetch('/api/wedding-films/public')
@@ -49,6 +50,10 @@ export default function WeddingFilms() {
       .then(data => { if (data.status === 'success') setCouples(data.data) })
       .catch(console.error)
       .finally(() => setLoading(false))
+    fetch('/api/packages/public?shoot_type=wedding%20films')
+      .then(r => r.json())
+      .then(data => { if (data.status === 'success') setPackages(data.data) })
+      .catch(console.error)
   }, [])
 
   return (
@@ -112,17 +117,13 @@ export default function WeddingFilms() {
           <div className="divider" />
         </div>
         <div className="film-pkg-grid">
-          {[
-            { name: 'Highlight Film', price: '₹25,000', features: ['3–5 Min Highlight Reel', '1 Videographer', 'Professional Color Grade', 'Online Delivery'] },
-            { name: 'Feature Film', price: '₹50,000', features: ['15–20 Min Feature Film', '5 Min Highlight Reel', '2 Videographers', 'Ceremony Edit', 'Color Grade + Sound Mix', 'USB + Online Delivery'], popular: true },
-            { name: 'Cinematic Suite', price: '₹85,000', features: ['Full Feature Film', 'Highlight Reel', 'Social Media Cuts', '2 Videographers + Drone', 'Custom Soundtrack', 'USB + Online Delivery'] },
-          ].map(pkg => (
-            <div key={pkg.name} className={`package-card ${pkg.popular ? 'popular' : ''}`}>
+          {packages.map((pkg, i) => (
+            <div key={i} className={`package-card ${pkg.popular ? 'popular' : ''}`}>
               {pkg.popular && <span className="popular-badge">Most Popular</span>}
-              <h3>{pkg.name}</h3>
-              <p className="pkg-price">{pkg.price}</p>
+              <h3>{pkg.package_type}</h3>
+              <p className="pkg-price">₹{Number(pkg.price).toLocaleString('en-IN')}</p>
               <ul>
-                {pkg.features.map(f => <li key={f}><span>✓</span>{f}</li>)}
+                {pkg.package_includes.split(';').map(f => f.trim()).filter(Boolean).map(f => <li key={f}><span>✓</span>{f}</li>)}
               </ul>
               <button className="btn-primary" onClick={() => navigate('/contact')}>Book Now</button>
             </div>

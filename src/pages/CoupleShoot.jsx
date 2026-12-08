@@ -17,6 +17,7 @@ export default function CoupleShoot() {
   const navigate = useNavigate()
   const [couples, setCouples] = useState([])
   const [loading, setLoading] = useState(true)
+  const [packages, setPackages] = useState([])
 
   useEffect(() => {
     fetch('/api/couple-shoots/public')
@@ -24,6 +25,10 @@ export default function CoupleShoot() {
       .then(data => { if (data.status === 'success') setCouples(data.data) })
       .catch(console.error)
       .finally(() => setLoading(false))
+    fetch('/api/packages/public?shoot_type=couple%20shoot')
+      .then(r => r.json())
+      .then(data => { if (data.status === 'success') setPackages(data.data) })
+      .catch(console.error)
   }, [])
 
   return (
@@ -87,17 +92,13 @@ export default function CoupleShoot() {
           <div className="divider" />
         </div>
         <div className="pricing-cards">
-          {[
-            { name: 'Essential', price: '₹12,000', features: ['2 Hours', '1 Location', '100+ Edited Photos', 'Online Gallery'] },
-            { name: 'Classic', price: '₹20,000', features: ['4 Hours', '2 Locations', '250+ Edited Photos', 'Online Gallery', 'Printed Photobook'], popular: true },
-            { name: 'Luxury', price: '₹35,000', features: ['Full Day', '3 Locations', '500+ Edited Photos', 'Premium Album', 'Online Gallery', 'USB Delivery'] },
-          ].map(pkg => (
-            <div key={pkg.name} className={`package-card ${pkg.popular ? 'popular' : ''}`}>
+          {packages.map((pkg, i) => (
+            <div key={i} className={`package-card ${pkg.popular ? 'popular' : ''}`}>
               {pkg.popular && <span className="popular-badge">Most Popular</span>}
-              <h3>{pkg.name}</h3>
-              <p className="pkg-price">{pkg.price}</p>
+              <h3>{pkg.package_type}</h3>
+              <p className="pkg-price">₹{Number(pkg.price).toLocaleString('en-IN')}</p>
               <ul>
-                {pkg.features.map(f => <li key={f}><span>✓</span>{f}</li>)}
+                {pkg.package_includes.split(';').map(f => f.trim()).filter(Boolean).map(f => <li key={f}><span>✓</span>{f}</li>)}
               </ul>
               <button className="btn-primary" onClick={() => navigate('/contact')}>Book Now</button>
             </div>

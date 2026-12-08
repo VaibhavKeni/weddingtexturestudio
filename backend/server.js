@@ -7,6 +7,8 @@ import validator from 'validator'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
+import { doubleCsrf } from 'csrf-csrf'
+import cookieParser from 'cookie-parser'
 import pool from './db.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -17,8 +19,19 @@ const PORT = process.env.PORT || 3001
 
 // ── Security headers ─────────────────────────────────────
 app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' }, // allow proxied images
-  contentSecurityPolicy: false, // managed by frontend
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      imgSrc: ["'self'", 'data:', 'https://lh3.googleusercontent.com'],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      connectSrc: ["'self'"],
+      fontSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
+  },
 }))
 
 // ── CORS ─────────────────────────────────────────────────
@@ -36,7 +49,21 @@ const apiLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100, standardHeade
 const enquiryLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: { status: 'error', message: 'Too many enquiries, try again later.' } })
 app.use('/api/', apiLimiter)
 
+app.use(cookieParser())
 app.use(express.json({ limit: '10kb' }))
+
+// ── CSRF (double-submit cookie) ───────────────────────────
+const { generateToken, doubleCsrfProtection } = doubleCsrf({
+  getSecret: () => process.env.CSRF_SECRET || 'csrf-secret-change-in-prod',
+  cookieName: '__Host-psifi.x-csrf-token',
+  cookieOptions: { sameSite: 'strict', secure: process.env.NODE_ENV === 'production', httpOnly: true },
+  size: 64,
+  getTokenFromRequest: req => req.headers['x-csrf-token'],
+})
+
+app.get('/api/csrf-token', (req, res) => {
+  res.json({ token: generateToken(req, res) })
+})
 
 // ── Drive ID helpers ──────────────────────────────────────
 // Extract Drive file ID — never expose raw IDs to clients
@@ -67,22 +94,20 @@ function proxyPhotos(raw, size = 'w1200') {
 
 // ── SSRF allowlist ────────────────────────────────────────
 const ALLOWED_HOSTS = ['lh3.googleusercontent.com', 'www.googleapis.com']
+const PRIVATE_IP_RE = /^(127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.|::1$|fc00:|fe80:)/
 
 function assertAllowedUrl(rawUrl) {
   const parsed = new URL(decodeURIComponent(rawUrl))
-  if (parsed.protocol !== 'https:' || !ALLOWED_HOSTS.includes(parsed.hostname))
-    throw new Error('URL not allowed')
+  if (parsed.protocol !== 'https:')
+    throw new Error('Only HTTPS allowed')
+  if (!ALLOWED_HOSTS.includes(parsed.hostname))
+    throw new Error('Host not allowed')
+  if (PRIVATE_IP_RE.test(parsed.hostname))
+    throw new Error('Private IP not allowed')
   return parsed.href
 }
 
-// ── CSRF: reject non-AJAX on state-changing endpoints ─────
-function requireXHR(req, res, next) {
-  const origin = req.headers.origin || ''
-  const xhr = req.headers['x-requested-with'] === 'XMLHttpRequest'
-  if (!xhr && !allowedOrigins.includes(origin))
-    return res.status(403).json({ status: 'error', message: 'Forbidden' })
-  next()
-}
+
 
 // ── Image Proxy ───────────────────────────────────────────
 app.get('/api/img', async (req, res) => {
@@ -92,16 +117,19 @@ app.get('/api/img', async (req, res) => {
     const safeUrl = assertAllowedUrl(url)
     const r = await fetch(safeUrl, {
       headers: { Referer: '', 'Referrer-Policy': 'no-referrer' },
+      signal: AbortSignal.timeout(8000),
     })
     if (!r.ok) return res.status(r.status).end()
     const ct = r.headers.get('content-type') || ''
-    const safeContentType = /^image\/(jpeg|png|webp|gif|svg\+xml)/.test(ct) ? ct : 'image/jpeg'
-    res.set('Content-Type', safeContentType)
+    if (!/^image\/(jpeg|png|webp|gif)/.test(ct)) return res.status(415).end()
+    const buf = Buffer.from(await r.arrayBuffer())
+    res.set('Content-Type', ct.split(';')[0].trim())
+    res.set('Content-Length', buf.length)
     res.set('Cache-Control', 'public, max-age=86400')
     res.set('Content-Disposition', 'inline')
     res.set('X-Content-Type-Options', 'nosniff')
     res.set('X-Frame-Options', 'DENY')
-    res.send(Buffer.from(await r.arrayBuffer()))
+    res.end(buf)
   } catch { res.status(400).end() }
 })
 
@@ -139,7 +167,7 @@ app.get('/api/drive-photos/public', async (req, res) => {
 })
 
 // ── Enquiries (public POST) ───────────────────────────────
-app.post('/api/enquiries', enquiryLimiter, requireXHR, async (req, res) => {
+app.post('/api/enquiries', enquiryLimiter, doubleCsrfProtection, async (req, res) => {
   const { name, email, phone, date, service, message } = req.body
   if (!name || !email || !message)
     return res.status(400).json({ status: 'error', message: 'name, email and message are required' })
@@ -292,6 +320,19 @@ app.get('/api/gallery/public', async (req, res) => {
     })
     res.json({ status: 'success', photos })
   } catch { res.status(500).json({ status: 'error', message: 'Failed to load gallery' }) }
+})
+
+// ── Packages (public) ───────────────────────────────────
+app.get('/api/packages/public', async (req, res) => {
+  const { shoot_type } = req.query
+  if (!shoot_type) return res.status(400).json({ status: 'error', message: 'shoot_type required' })
+  try {
+    const [rows] = await pool.query(
+      'SELECT package_type, price, package_includes FROM packages WHERE shoot_type = ? ORDER BY id ASC',
+      [shoot_type]
+    )
+    res.json({ status: 'success', data: rows })
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load packages' }) }
 })
 
 // ── Testimonials (public GET) ─────────────────────────────
