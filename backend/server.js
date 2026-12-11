@@ -195,7 +195,7 @@ app.post('/api/enquiries', enquiryLimiter, doubleCsrfProtection, async (req, res
 // ── Weddings (public) ─────────────────────────────────────
 app.get('/api/weddings/public', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM weddings ORDER BY created_at DESC')
+    const [rows] = await pool.query('SELECT * FROM weddings ORDER BY created_at asc')
     rows.forEach(r => {
       r.photos = proxyPhotos(r.photos)
       r.cover = fixCoverUrl(r.cover || r.photos[0] || null)
@@ -218,7 +218,7 @@ app.get('/api/weddings/:slug', async (req, res) => {
 // ── Couple Shoots (public) ────────────────────────────────
 app.get('/api/couple-shoots/public', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM couple_shoots ORDER BY created_at DESC')
+    const [rows] = await pool.query('SELECT * FROM couple_shoots ORDER BY created_at asc')
     rows.forEach(r => {
       r.photos = proxyPhotos(r.photos)
       r.cover = fixCoverUrl(r.cover || r.photos[0] || null)
@@ -241,7 +241,7 @@ app.get('/api/couple-shoots/:slug', async (req, res) => {
 // ── Wedding Films (public) ────────────────────────────────
 app.get('/api/wedding-films/public', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM wedding_films ORDER BY created_at DESC')
+    const [rows] = await pool.query('SELECT * FROM wedding_films ORDER BY created_at asc')
     rows.forEach(r => {
       r.photos = proxyPhotos(r.photos)
       r.films = r.films ? JSON.parse(r.films) : []

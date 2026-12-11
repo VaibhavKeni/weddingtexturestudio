@@ -16,7 +16,7 @@ const faqs = [
     category: 'Photography',
     items: [
       { q: 'How many photos will we receive?', a: 'For a full-day wedding, you can expect 600–1000+ professionally edited photos. Couple shoots typically yield 100–300 images depending on the package.' },
-      { q: 'How long does editing take?', a: 'Wedding galleries are delivered within 4–6 weeks. Couple shoot galleries are ready in 2–3 weeks. Rush delivery is available for an additional fee.' },
+      { q: 'How long does editing take?', a: 'Wedding galleries are delivered within 6–7 weeks. Couple shoot galleries are ready in 2–3 weeks. Rush delivery is available for an additional fee.' },
       { q: 'What editing style do you use?', a: 'We use a timeless, natural editing style with warm tones and soft contrast. We avoid heavy filters that may look dated in years to come.' },
       { q: 'Do you shoot in RAW format?', a: 'Yes, we always shoot in RAW for maximum quality and editing flexibility. You receive fully edited JPEGs in your final gallery.' },
     ],
@@ -24,7 +24,7 @@ const faqs = [
   {
     category: 'Films',
     items: [
-      { q: 'How long is a wedding highlight film?', a: 'Highlight films are typically 3–6 minutes. Feature films run 15–25 minutes. We also create short social media cuts (60–90 seconds) upon request.' },
+      { q: 'How long is a wedding highlight film?', a: 'Highlight films are typically 3–4 minutes. Feature films run 10–15 minutes. We also create short social media cuts (50–60 seconds) upon request.' },
       { q: 'When will we receive our wedding film?', a: 'Films are delivered within 8–12 weeks after your wedding. The editing process is detailed and we never rush it.' },
       { q: 'Can we choose the music for our film?', a: 'Yes! We\'ll share a curated playlist and you can choose your favourites. We use licensed music to ensure your film can be shared on all platforms.' },
     ],
@@ -33,7 +33,7 @@ const faqs = [
     category: 'Pricing & Packages',
     items: [
       { q: 'Are your prices negotiable?', a: 'Our packages are carefully priced to reflect the quality and time invested. However, we do offer customised packages — reach out and we\'ll find something that works for you.' },
-      { q: 'What payment methods do you accept?', a: 'We accept bank transfers, UPI, and all major credit/debit cards. A 30% advance is required to confirm the booking, with the balance due 7 days before the event.' },
+      { q: 'What payment methods do you accept?', a: 'We accept bank transfers, UPI, and Cheques. A 30% advance is required to confirm the booking, with the balance due 7 days before the event.' },
       { q: 'Is there a cancellation policy?', a: 'Advance payments are non-refundable if cancelled within 60 days of the event. For cancellations made earlier, we offer a credit towards a future booking.' },
     ],
   },

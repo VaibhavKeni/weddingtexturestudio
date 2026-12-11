@@ -209,12 +209,13 @@ export default function Home() {
     <main>
       {/* ── HERO ── */}
       <section className="home-hero" ref={heroRef}>
-        {heroSlides.map((photo, i) => (
+         <img src="/Hompage/Intro.jpg" alt="Hero" className="hero-bg-img" />
+        {/* {heroSlides.map((photo, i) => (
           <div key={i}
             className={`hero-slide ${i === slide ? 'active' : ''} ${i === prevSlide ? 'prev' : ''}`}
-            style={{ backgroundImage: `url(${photo.src})` }}
+            style={{ backgroundImage: `url(${photo.src})` }}  
           />
-        ))}
+        ))} */}
         <div className="home-hero-overlay" ref={overlayRef} />
 
         <div className="home-hero-content" ref={heroContentRef}>
