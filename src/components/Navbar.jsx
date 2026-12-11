@@ -11,6 +11,7 @@ const portfolioLinks = [
 
 const links = [
   { label: 'Home', path: '/' },
+  { label: 'Packages', path: '/packages' },
   { label: 'FAQ', path: '/faq' },
   { label: 'About Us', path: '/about' },
   { label: 'Contact Us', path: '/contact' },

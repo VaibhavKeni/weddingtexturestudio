@@ -1,0 +1,23 @@
+.packages-page .packages-grid {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: stretch;
+}
+
+.packages-page .package-card {
+  min-height: 480px;
+  justify-content: flex-start;
+}
+
+.packages-page .package-card ul {
+  flex: 1;
+}
+
+.packages-page .package-card .btn-primary {
+  margin-top: auto;
+}
+
+@media (max-width: 900px) {
+  .packages-page .packages-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}

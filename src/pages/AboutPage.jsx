@@ -236,7 +236,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── GEAR ── */}
-      <section className="about-gear" ref={gearRef} style={{ backgroundImage: "url('/About us/our equipment.jpg')" }}>
+      {/* <section className="about-gear" ref={gearRef} style={{ backgroundImage: "url('/About us/our equipment.jpg')" }}>
         <div className="gear-left">
           <p className="label">What We Shoot With</p>
           <h2>Our Equipment</h2>
@@ -254,7 +254,7 @@ export default function AboutPage() {
             </div>
           ))}
         </div>
-      </section>
+      </section> */}
 
       {/* ── CTA ── */}
       <section className="about-cta">

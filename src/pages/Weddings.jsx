@@ -58,7 +58,7 @@ export default function Weddings() {
       </section>
 
       {/* Packages */}
-      <section className="packages">
+      {/* <section className="packages">
         <div className="section-header">
           <p className="label">Pricing</p>
           <h2>Wedding Packages</h2>
@@ -77,7 +77,7 @@ export default function Weddings() {
             </div>
           ))}
         </div>
-      </section>
+      </section> */}
     </main>
   )
 }

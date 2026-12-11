@@ -322,6 +322,16 @@ app.get('/api/gallery/public', async (req, res) => {
   } catch { res.status(500).json({ status: 'error', message: 'Failed to load gallery' }) }
 })
 
+// ── Packages (public all) ───────────────────────────────
+app.get('/api/packages/public/all', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT package_type, price, package_includes FROM packages ORDER BY id ASC'
+    )
+    res.json({ status: 'success', data: rows })
+  } catch { res.status(500).json({ status: 'error', message: 'Failed to load packages' }) }
+})
+
 // ── Packages (public) ───────────────────────────────────
 app.get('/api/packages/public', async (req, res) => {
   const { shoot_type } = req.query

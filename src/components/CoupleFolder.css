@@ -14,8 +14,8 @@
 
 .couple-folders {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 36px;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -55,7 +55,7 @@
 /* Stacked photo preview */
 .folder-preview {
   position: relative;
-  height: 240px;
+  height: 360px;
   background: #f5f0e8;
   overflow: hidden;
 }
@@ -115,16 +115,16 @@
 
 /* Info section */
 .folder-info {
-  padding: 18px 20px 20px;
+  padding: 22px 24px 24px;
   border-top: 1px solid rgba(184,137,42,0.12);
 }
 
 .folder-info h3 {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.25rem;
+  font-size: 1.45rem;
   font-weight: 400;
   color: #3a2e1e;
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   letter-spacing: 0.5px;
 }
 
@@ -154,6 +154,8 @@
 
 @media (max-width: 900px) {
   .couple-folders { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .folder-preview { height: 260px; }
+}
 }
 
 @media (max-width: 480px) {
