@@ -62,7 +62,7 @@ export default function WeddingFilms() {
 const filmTabs = [
   'Wedding Reel',
   'Wedding Trailer',
-  'Wedding Films'
+  'Wedding Film'
 ];
 
 const filteredCouples = couples.filter(couple =>
