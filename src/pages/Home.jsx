@@ -215,13 +215,13 @@ const videoRef = useRef(null);
          {/* <img src="/Hompage/Intro.jpg" alt="Hero" className="hero-bg-img" /> */}
         <video   ref={videoRef} className="hero-bg-img" autoPlay muted={!isMusicOn} loop={false}  playsInline  
           onLoadedMetadata={(e) => {
-            e.currentTarget.currentTime = 25;
+            // e.currentTarget.currentTime = 25;
             e.currentTarget.play().catch((err) => {
               console.log("Autoplay with sound blocked by browser", err);
             });
           }}
            onEnded={(e) => {
-            e.currentTarget.currentTime = 25;
+            // e.currentTarget.currentTime = 25;
             e.currentTarget.play();
           }}> 
             <source src="/Hompage/Intro.mp4" type="video/mp4" />
