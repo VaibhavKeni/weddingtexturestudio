@@ -197,19 +197,39 @@ export default function Home() {
     return () => clearInterval(t)
   }, [heroSlides.length])
 
-  const prevSlideHandler = useCallback(() => {
-    setPrevSlide(slide); setSlide(s => (s - 1 + heroSlides.length) % heroSlides.length)
-  }, [slide, heroSlides.length])
+  // const prevSlideHandler = useCallback(() => {
+  //   setPrevSlide(slide); setSlide(s => (s - 1 + heroSlides.length) % heroSlides.length)
+  // }, [slide, heroSlides.length])
 
-  const nextSlideHandler = useCallback(() => {
-    setPrevSlide(slide); setSlide(s => (s + 1) % heroSlides.length)
-  }, [slide, heroSlides.length])
+  // const nextSlideHandler = useCallback(() => {
+  //   setPrevSlide(slide); setSlide(s => (s + 1) % heroSlides.length)
+  // }, [slide, heroSlides.length])
+
+  const [isMusicOn, setIsMusicOn] = useState(false);
+const videoRef = useRef(null);
 
   return (
     <main>
       {/* ── HERO ── */}
       <section className="home-hero" ref={heroRef}>
-         <img src="/Hompage/Intro.jpg" alt="Hero" className="hero-bg-img" />
+         {/* <img src="/Hompage/Intro.jpg" alt="Hero" className="hero-bg-img" /> */}
+        <video   ref={videoRef} className="hero-bg-img" autoPlay muted={!isMusicOn} loop={false}  playsInline  
+          onLoadedMetadata={(e) => {
+            e.currentTarget.currentTime = 25;
+            e.currentTarget.play().catch((err) => {
+              console.log("Autoplay with sound blocked by browser", err);
+            });
+          }}
+           onEnded={(e) => {
+            e.currentTarget.currentTime = 25;
+            e.currentTarget.play();
+          }}> 
+            <source src="/Hompage/Intro2.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+        </video>
+        <button className="music-btn" onClick={() => setIsMusicOn(!isMusicOn)}>
+            {isMusicOn ? "🔊 Music On" : "🔇 Music Off"}
+        </button>
         {/* {heroSlides.map((photo, i) => (
           <div key={i}
             className={`hero-slide ${i === slide ? 'active' : ''} ${i === prevSlide ? 'prev' : ''}`}
@@ -234,7 +254,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hero-arrows">
+        {/* <div className="hero-arrows">
           <motion.button className="hero-arrow" onClick={prevSlideHandler}
             whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.92 }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M15 18l-6-6 6-6"/></svg>
@@ -243,7 +263,7 @@ export default function Home() {
             whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.92 }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 18l6-6-6-6"/></svg>
           </motion.button>
-        </div>
+        </div> */}
 
         <motion.div className="scroll-arrow"
           animate={{ y: [0, 8, 0] }}
@@ -278,44 +298,63 @@ export default function Home() {
 
       {/* ── HORIZONTAL GALLERY — pinned + scroll-driven ── */}
       <section className="hg-section" ref={hGallerySection}>
-        {/* Horizontal track */}
-        <ul className="hg-track" ref={hGalleryTrack}>
-          {/* Intro card */}
-          <li className="hg-intro">
-            <span className="label">Our Work</span>
-            <h2 className="hg-heading">Recent Captures</h2>
-            <h3>Moments<br />We've<br />Captured</h3>
-            <p>Scroll to explore →</p>
-          </li>
+  {/* Horizontal track */}
+  <ul className="hg-track" ref={hGalleryTrack}>
 
-          {gallery.map((photo, i) => (
-            <li key={i} className="hg-card">
-              <div className="hg-img-wrap">
-                <div className="hg-img-inner" style={{ backgroundImage: `url(${photo.src})` }} />
-              </div>
-            </li>
-          ))}
+    {/* Intro card */}
+    <li className="hg-intro">
+      <span className="label">Our Work</span>
+      <h2 className="hg-heading">Recent Captures</h2>
+      <h3>Moments<br />We've<br />Captured</h3>
+      <p>Scroll to explore →</p>
+    </li>
 
-          {/* End card — CTA */}
-          <li className="hg-end">
-            <motion.button className="btn-primary"
-              whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }}
-              onClick={() => navigate('/gallery')}>View Full Gallery</motion.button>
-          </li>
-        </ul>
-
-        {/* Mobile fallback grid */}
-        <div className="hg-mobile-grid">
-          {gallery.map((photo, i) => (
-            <div key={i} className="hg-mobile-item">
-              <img src={photo.src} alt={photo.name || ''} loading="lazy" />
-            </div>
-          ))}
-          <div className="center-btn" style={{ gridColumn: '1/-1' }}>
-            <button className="btn-primary" onClick={() => navigate('/gallery')}>View Full Gallery</button>
-          </div>
+    {gallery.slice(0, 10).map((photo, i) => (
+      <li key={i} className="hg-card">
+        <div className="hg-img-wrap">
+          <div
+            className="hg-img-inner"
+            style={{ backgroundImage: `url(${photo.src})` }}
+          />
         </div>
-      </section>
+      </li>
+    ))}
+
+    {/* End card */}
+    <li className="hg-end">
+      <motion.button
+        className="btn-primary"
+        whileHover={{ scale: 1.04, y: -2 }}
+        whileTap={{ scale: 0.97 }}
+        onClick={() => navigate('/gallery')}
+      >
+        View Full Gallery
+      </motion.button>
+    </li>
+  </ul>
+
+  {/* Mobile fallback grid */}
+  <div className="hg-mobile-grid">
+    {gallery.slice(0, 10).map((photo, i) => (
+      <div key={i} className="hg-mobile-item">
+        <img
+          src={photo.src}
+          alt={photo.name || ''}
+          loading="lazy"
+        />
+      </div>
+    ))}
+
+    <div className="center-btn" style={{ gridColumn: '1/-1' }}>
+      <button
+        className="btn-primary"
+        onClick={() => navigate('/gallery')}
+      >
+        View Full Gallery
+      </button>
+    </div>
+  </div>
+</section>
 
       {/* ── TESTIMONIALS ── */}
       <Testimonials />

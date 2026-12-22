@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+// import { useNavigate } from 'react-router-dom'
 import CoupleFolder from '../components/CoupleFolder'
 import './PageHero.css'
 import './Weddings.css'
 
 export default function Weddings() {
-  const navigate = useNavigate()
+  // const navigate = useNavigate()
   const [couples, setCouples] = useState([])
   const [loadingCouples, setLoadingCouples] = useState(true)
-  const [packages, setPackages] = useState([])
+  // const [packages, setPackages] = useState([])
 
   useEffect(() => {
     fetch('/api/weddings/public')
@@ -16,10 +16,10 @@ export default function Weddings() {
       .then(data => { if (data.status === 'success') setCouples(data.data) })
       .catch(console.error)
       .finally(() => setLoadingCouples(false))
-    fetch('/api/packages/public?shoot_type=weddings')
-      .then(r => r.json())
-      .then(data => { if (data.status === 'success') setPackages(data.data) })
-      .catch(console.error)
+    // fetch('/api/packages/public?shoot_type=weddings')
+    //   .then(r => r.json())
+    //   .then(data => { if (data.status === 'success') setPackages(data.data) })
+    //   .catch(console.error)
   }, [])
 
   return (

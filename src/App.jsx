@@ -14,7 +14,7 @@ import AboutPage from './pages/AboutPage'
 import ContactPage from './pages/ContactPage'
 import CoupleDetail from './pages/CoupleDetail'
 import GalleryPage from './pages/GalleryPage'
-import PackagesPage from './pages/PackagesPage'
+// import PackagesPage from './pages/PackagesPage'
 
 function ScrollToTop() {
   const [visible, setVisible] = useState(false)
@@ -73,7 +73,7 @@ function AnimatedRoutes() {
           <Route path="/couple-shoots" element={<CoupleShoot />} />
           <Route path="/wedding-films" element={<WeddingFilms />} />
           <Route path="/gallery" element={<GalleryPage />} />
-          <Route path="/packages" element={<PackagesPage />} />
+
           <Route path="/faq" element={<FAQ />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
@@ -85,7 +85,7 @@ function AnimatedRoutes() {
     </AnimatePresence>
   )
 }
-
+          {/* <Route path="/packages" element={<PackagesPage />} /> */}
 export default function App() {
   return (
     <BrowserRouter>

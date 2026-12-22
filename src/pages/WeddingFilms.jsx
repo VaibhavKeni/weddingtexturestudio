@@ -4,32 +4,32 @@ import CoupleFolder from '../components/CoupleFolder'
 import './PageHero.css'
 import './WeddingFilms.css'
 
-const films = [
-  {
-    title: 'Priya & Arjun',
-    location: 'Udaipur, Rajasthan',
-    thumb: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&q=80',
-    duration: '4:32',
-  },
-  {
-    title: 'Sneha & Rahul',
-    location: 'Goa',
-    thumb: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600&q=80',
-    duration: '5:10',
-  },
-  {
-    title: 'Meera & Karan',
-    location: 'Mumbai',
-    thumb: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=600&q=80',
-    duration: '3:58',
-  },
-  {
-    title: 'Ananya & Dev',
-    location: 'Jaipur, Rajasthan',
-    thumb: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&q=80',
-    duration: '6:15',
-  },
-]
+// const films = [
+//   {
+//     title: 'Priya & Arjun',
+//     location: 'Udaipur, Rajasthan',
+//     thumb: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&q=80',
+//     duration: '4:32',
+//   },
+//   {
+//     title: 'Sneha & Rahul',
+//     location: 'Goa',
+//     thumb: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600&q=80',
+//     duration: '5:10',
+//   },
+//   {
+//     title: 'Meera & Karan',
+//     location: 'Mumbai',
+//     thumb: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=600&q=80',
+//     duration: '3:58',
+//   },
+//   {
+//     title: 'Ananya & Dev',
+//     location: 'Jaipur, Rajasthan',
+//     thumb: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&q=80',
+//     duration: '6:15',
+//   },
+// ]
 
 const features = [
   { icon: '🎬', title: 'Cinematic Style', desc: 'Shot on professional cinema cameras with anamorphic lenses for that film-like quality.' },
@@ -42,7 +42,7 @@ export default function WeddingFilms() {
   const navigate = useNavigate()
   const [couples, setCouples] = useState([])
   const [loading, setLoading] = useState(true)
-  const [packages, setPackages] = useState([])
+  // const [packages, setPackages] = useState([])
 
   useEffect(() => {
     fetch('/api/wedding-films/public')
@@ -50,11 +50,27 @@ export default function WeddingFilms() {
       .then(data => { if (data.status === 'success') setCouples(data.data) })
       .catch(console.error)
       .finally(() => setLoading(false))
-    fetch('/api/packages/public?shoot_type=wedding%20films')
-      .then(r => r.json())
-      .then(data => { if (data.status === 'success') setPackages(data.data) })
-      .catch(console.error)
+    // fetch('/api/packages/public?shoot_type=wedding%20films')
+    //   .then(r => r.json())
+    //   .then(data => { if (data.status === 'success') setPackages(data.data) })
+    //   .catch(console.error)
   }, [])
+
+
+  const [activeTab, setActiveTab] = useState('Wedding Reel');
+
+const filmTabs = [
+  'Wedding Reel',
+  'Wedding Trailer',
+  'Wedding Films'
+];
+
+const filteredCouples = couples.filter(couple =>
+  (couple.shoot_type || couple.film_type || '')
+    .toLowerCase()
+    .trim() === activeTab.toLowerCase()
+);
+
 
   return (
     <main>
@@ -82,14 +98,132 @@ export default function WeddingFilms() {
       </section>
 
       {/* Couple Folders */}
-      <section className="films-showcase" style={{ backgroundImage: "url('/WeddingFilm/background.jpg')" }}>
+      {/* <section className="films-showcase" style={{ backgroundImage: "url('/WeddingFilm/background.jpg')" }}>
         <div className="section-header">
           <p className="label">Portfolio</p>
           <h2>Featured Films</h2>
           <div className="divider" />
         </div>
         <CoupleFolder couples={couples} basePath="/wedding-films" showDuration loading={loading} />
-      </section>
+      </section> */}
+
+      {/* YouTube Wedding Films */}
+
+{/* YouTube Wedding Films */}
+<section
+  className="films-showcase"
+  style={{ backgroundImage: "url('/WeddingFilm/background.jpg')" }}
+>
+  <div className="section-header">
+    <p className="label">Portfolio</p>
+    <h2>Featured Films</h2>
+    <div className="divider" />
+    <p className="films-description">
+      Every love story deserves to be remembered beautifully.
+    </p>
+  </div>
+
+  {/* Film Category Tabs */}
+  <div className="film-tabs">
+    {filmTabs.map(tab => (
+      <button
+        key={tab}
+        className={`film-tab ${activeTab === tab ? 'active' : ''}`}
+        onClick={() => setActiveTab(tab)}
+      >
+        {tab}
+      </button>
+    ))}
+  </div>
+
+  {/* Video Gallery */}
+  {loading ? (
+    <div className="couple-folders-loading">
+      <div className="spinner-gold" />
+    </div>
+  ) : (
+    <div className="youtube-films-grid">
+
+      {filteredCouples
+        .filter(couple => couple.drive_folder_link)
+        .map(couple => {
+          const videoId = couple.drive_folder_link.match(
+            /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([^&?/]+)/
+          )?.[1];
+
+          if (!videoId) return null;
+
+          return (
+            <a
+              key={couple.id}
+              href={couple.drive_folder_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="youtube-film-card"
+            >
+              <div className="youtube-film-thumbnail">
+
+                <img
+                  src={`https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`}
+                  alt={`${couple.names} Wedding Film`}
+                  loading="lazy"
+                />
+
+                <div className="film-image-shade" />
+
+                <span className="film-tag">
+                  {activeTab.toUpperCase()}
+                </span>
+
+                <div className="youtube-film-overlay">
+                  <div className="youtube-play-btn">
+                    <span>▶</span>
+                  </div>
+                </div>
+
+                <span className="film-watch-label">
+                  WATCH FILM ↗
+                </span>
+
+              </div>
+
+              <div className="youtube-film-info">
+
+                <div className="film-title-row">
+                  <div>
+                    <span className="film-subtitle">
+                      A BEAUTIFUL BEGINNING
+                    </span>
+                    <h3>{couple.names}</h3>
+                  </div>
+
+                  <span className="film-arrow">↗</span>
+                </div>
+
+                <div className="film-card-footer">
+                  <span>⌖ {couple.location}</span>
+                  {couple.duration && (
+                    <span>◷ {couple.duration}</span>
+                  )}
+                </div>
+
+              </div>
+            </a>
+          );
+        })}
+
+      {filteredCouples.filter(c => c.drive_folder_link).length === 0 && (
+        <div className="films-empty">
+          <span>✧</span>
+          <h3>Coming Soon</h3>
+          <p>Beautiful moments are being added to this collection.</p>
+        </div>
+      )}
+
+    </div>
+  )}
+</section>
+
 
       {/* Features */}
       <section className="film-features" style={{ backgroundImage: "url('/WeddingFilm/background.jpg')" }}>
@@ -110,7 +244,7 @@ export default function WeddingFilms() {
       </section>
 
       {/* Packages */}
-      <section className="film-packages">
+      {/*<section className="film-packages">
         <div className="section-header">
           <p className="label">Pricing</p>
           <h2>Film Packages</h2>
@@ -129,7 +263,7 @@ export default function WeddingFilms() {
             </div>
           ))}
         </div>
-      </section>
+      </section>*/}
     </main>
   )
 }

@@ -17,7 +17,7 @@ export default function CoupleShoot() {
   const navigate = useNavigate()
   const [couples, setCouples] = useState([])
   const [loading, setLoading] = useState(true)
-  const [packages, setPackages] = useState([])
+  // const [packages, setPackages] = useState([])
 
   useEffect(() => {
     fetch('/api/couple-shoots/public')
@@ -25,10 +25,10 @@ export default function CoupleShoot() {
       .then(data => { if (data.status === 'success') setCouples(data.data) })
       .catch(console.error)
       .finally(() => setLoading(false))
-    fetch('/api/packages/public?shoot_type=couple%20shoot')
-      .then(r => r.json())
-      .then(data => { if (data.status === 'success') setPackages(data.data) })
-      .catch(console.error)
+    // fetch('/api/packages/public?shoot_type=couple%20shoot')
+    //   .then(r => r.json())
+    //   .then(data => { if (data.status === 'success') setPackages(data.data) })
+    //   .catch(console.error)
   }, [])
 
   return (
@@ -85,7 +85,7 @@ export default function CoupleShoot() {
       </section>
 
       {/* Pricing */}
-      <section className="couple-pricing">
+      {/* <section className="couple-pricing">
         <div className="section-header">
           <p className="label">Investment</p>
           <h2>Shoot Packages</h2>
@@ -104,7 +104,7 @@ export default function CoupleShoot() {
             </div>
           ))}
         </div>
-      </section>
+      </section> */}
     </main>
   )
 }

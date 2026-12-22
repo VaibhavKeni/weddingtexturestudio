@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import './Navbar.css'
 
 const portfolioLinks = [
-  { label: 'Gallery', path: '/gallery' },
+  
   { label: 'Weddings', path: '/weddings' },
   { label: 'Couple Shoots', path: '/couple-shoots' },
   { label: 'Wedding Films', path: '/wedding-films' },
@@ -11,7 +11,7 @@ const portfolioLinks = [
 
 const links = [
   { label: 'Home', path: '/' },
-  { label: 'Packages', path: '/packages' },
+  { label: 'Gallery', path: '/gallery' },
   { label: 'FAQ', path: '/faq' },
   { label: 'About Us', path: '/about' },
   { label: 'Contact Us', path: '/contact' },
@@ -46,7 +46,7 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const portfolioActive = portfolioPaths.includes(location.pathname)
+  const  portfolioActive = portfolioPaths.includes(location.pathname)
 
   return (
     <nav className={`navbar ${scrolled ? 'scrolled' : ''} ${menuOpen ? 'menu-open' : ''}`}>
@@ -62,6 +62,9 @@ export default function Navbar() {
       <ul className={`nav-links ${menuOpen ? 'open' : ''}`}>
         <li>
           <NavLink to="/" className={({ isActive }) => isActive ? 'active' : ''} end>Home</NavLink>
+        </li>
+        <li>
+          <NavLink to="/gallery" className={({ isActive }) => isActive ? 'active' : ''} end>Gallery</NavLink>
         </li>
 
         {/* Portfolio Dropdown */}
@@ -86,7 +89,7 @@ export default function Navbar() {
           </ul>
         </li>
 
-        {links.slice(1).map(link => (
+        {links.slice(2).map(link => (
           <li key={link.path}>
             <NavLink to={link.path} className={({ isActive }) => isActive ? 'active' : ''}>
               {link.label}
