@@ -224,7 +224,7 @@ const videoRef = useRef(null);
             e.currentTarget.currentTime = 25;
             e.currentTarget.play();
           }}> 
-            <source src="/Hompage/Intro2.mp4" type="video/mp4" />
+            <source src="/Hompage/Intro.mp4" type="video/mp4" />
             Your browser does not support the video tag.
         </video>
         <button className="music-btn" onClick={() => setIsMusicOn(!isMusicOn)}>
