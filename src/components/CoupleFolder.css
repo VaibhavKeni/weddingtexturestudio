@@ -156,7 +156,6 @@
   .couple-folders { grid-template-columns: repeat(2, 1fr); gap: 20px; }
   .folder-preview { height: 260px; }
 }
-}
 
 @media (max-width: 480px) {
   .couple-folders { grid-template-columns: 1fr; }
